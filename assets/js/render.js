@@ -46,7 +46,7 @@
   }
 
   function sectionHead(sec) {
-    var h = '<div class="sec-head"><h2>' + esc(sec.key + ' · ' + sec.title) + '</h2>';
+    var h = '<div class="sec-head"><h2><span class="sk">' + esc(sec.key) + '</span>' + esc(sec.title) + '</h2>';
     if (sec.intro) h += '<p>' + md(sec.intro) + '</p>';
     if (sec.words && sec.words.length) {
       h += '<div class="vocab"><b>New words · Новые слова</b><ul>' + sec.words.map(function (w) {
@@ -105,7 +105,7 @@
         (used.length ? used.map(function (ti, k) { return '<button type="button" class="chipw" data-ord="' + esc(it.id) + '" data-pos="' + k + '">' + esc(it.tokens[ti]) + '</button>'; }).join('') : '<span class="ph">Tap the words below in the right order</span>') +
         (used.length === it.tokens.length && it.end ? '<b>' + esc(it.end) + '</b>' : '') + '</div><div class="pool">' +
         it._pool.filter(function (ti) { return used.indexOf(ti) < 0; }).map(function (ti) { return '<button type="button" class="chipw" data-pool="' + esc(it.id) + '" data-ti="' + ti + '">' + esc(it.tokens[ti]) + '</button>'; }).join('') +
-        '</div>' + (used.length ? '<button type="button" class="linkbtn" data-clear="' + esc(it.id) + '">↺ Clear</button>' : '') + '</div>';
+        '</div>' + (used.length ? '<button type="button" class="linkbtn" data-clear="' + esc(it.id) + '">Clear</button>' : '') + '</div>';
     } else if (it.type === 'write') {
       h += '<b>' + esc(it.q) + '</b>' + (it.task && it.task.length ? '<ul class="task">' + it.task.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') +
         (opts.key && it.rubric ? '<ul class="rubric">' + it.rubric.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') + '</div></div>' +

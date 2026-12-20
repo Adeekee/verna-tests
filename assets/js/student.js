@@ -32,7 +32,7 @@
   function hideOverlay() { $('ov').innerHTML = ''; }
   function confirmBox(o) {
     showOverlay((o.icon ? '<div class="big-ic">' + o.icon + '</div>' : '') + '<h2>' + esc(o.title) + '</h2>' + (o.html || '') +
-      '<div class="acts"><button class="btn ghost" id="cb_no">' + esc(o.no || 'Go back') + '</button><button class="btn ' + (o.danger ? 'danger' : 'dark') + '" id="cb_yes">' + esc(o.yes || 'OK') + '</button></div>');
+      '<div class="acts"><button class="btn ghost" id="cb_no">' + esc(o.no || 'Go back') + '</button><button class="btn ' + (o.danger ? 'danger solid' : '') + '" id="cb_yes">' + esc(o.yes || 'OK') + '</button></div>');
     $('cb_no').onclick = function () { hideOverlay(); if (o.onNo) o.onNo(); };
     $('cb_yes').onclick = function () { hideOverlay(); o.onYes(); };
   }
@@ -40,17 +40,16 @@
 
   /* ================================================================ screens before the test */
   function shell(inner) {
-    return '<div class="s-wrap">' + inner + '<div class="s-foot">' + esc(SCHOOL) + ' · Verna Tests</div></div>';
+    return '<div class="s-wrap"><div class="s-top"><div class="brand"><span class="logo"><span>V</span></span><div><b>Verna Tests</b><small>' + esc(SCHOOL) + '</small></div></div></div>' + inner + '</div>';
   }
 
   function screenCode(prefill, msg) {
     document.body.className = '';
     $('app').innerHTML = shell(
-      '<div class="hero"><div class="brand"><span class="logo">V</span><div><b>Verna Tests</b><small>' + esc(SCHOOL) + '</small></div></div>' +
-      '<h1 style="margin-top:22px">Progress test</h1><p>Write the start code from your teacher. · Введите код от преподавателя.</p></div>' +
-      '<div class="card"><label class="lbl" for="code">Start code</label>' +
+      '<h1 class="s-title">Start your test</h1><p class="s-sub">Write the code from your teacher.<br>Введите код, который дал преподаватель.</p>' +
+      '<div class="card"><label class="lbl" for="code">Test code</label>' +
       '<input id="code" class="field big" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="BLOOM6" maxlength="20" value="' + esc(prefill || '') + '">' +
-      '<button id="go" class="btn dark lg block" style="margin-top:16px">Continue →</button><div id="msg" class="err" role="alert">' + esc(msg || '') + '</div></div>');
+      '<button id="go" class="btn dark lg block" style="margin-top:16px">Continue</button><div id="msg" class="err" role="alert">' + esc(msg || '') + '</div></div>');
     $('go').onclick = submitCode;
     $('code').onkeydown = function (e) { if (e.key === 'Enter') submitCode(); };
     if (!prefill) $('code').focus();
@@ -61,16 +60,17 @@
     if (!code) { $('msg').textContent = 'Write the code. · Введите код.'; return; }
     $('go').disabled = true; $('go').innerHTML = '<span class="spinner" style="border-color:rgba(255,255,255,.2);border-top-color:#fff"></span>'; $('msg').textContent = '';
     call('checkCode', { code: code }).then(function (r) {
-      if (!r.ok) { $('go').disabled = false; $('go').textContent = 'Continue →'; $('msg').textContent = r.msg || r.error; return; }
+      if (!r.ok) { $('go').disabled = false; $('go').textContent = 'Continue'; $('msg').textContent = r.msg || r.error; return; }
       S.code = r.code; S.info = r;
       try { history.replaceState(null, '', '?code=' + encodeURIComponent(r.code)); } catch (e) {}
       screenName();
-    }).catch(function (e) { $('go').disabled = false; $('go').textContent = 'Continue →'; $('msg').textContent = 'No connection. Try again. · Нет связи. (' + e.message + ')'; });
+    }).catch(function (e) { $('go').disabled = false; $('go').textContent = 'Continue'; $('msg').textContent = 'No connection. Try again. · Нет связи. (' + e.message + ')'; });
   }
 
-  function heroInfo(r, eyebrow) {
-    return '<div class="hero"><div class="eyebrow">' + esc(eyebrow) + '</div><h1>' + esc(r.title) + '</h1><p>' + esc([r.subtitle, r.course].filter(Boolean).join(' · ')) + '</p>' +
-      '<div class="pills"><span class="pill">⏱ ' + r.minutes + ' minutes</span><span class="pill">✎ ' + r.items + ' questions</span><span class="pill">👥 ' + esc(r.group) + '</span></div></div>';
+  function heroInfo(r, step) {
+    return '<div class="steps-mini" aria-label="Step ' + step + ' of 2"><i class="on"></i><i' + (step > 1 ? ' class="on"' : '') + '></i></div>' +
+      '<h1 class="s-title">' + esc(r.title) + '</h1><p class="s-sub">' + esc(r.subtitle || '') + (r.course ? '<br>' + esc(r.course) : '') + '</p>' +
+      '<div class="facts"><div><b>' + r.minutes + ' min</b><span>time</span></div><div><b>' + r.items + '</b><span>questions</span></div><div><b>' + esc(r.group) + '</b><span>group</span></div></div>';
   }
 
   function screenName() {
@@ -83,8 +83,8 @@
       f = '<label class="lbl" for="nm">First name and surname</label><input id="nm" class="field" autocomplete="off" spellcheck="false" placeholder="e.g. Aida Serikova">' +
         '<div class="hint">Write your real name in English letters. · Напишите имя и фамилию латиницей.</div>';
     }
-    $('app').innerHTML = shell(heroInfo(r, 'Step 1 of 2') + '<div class="card">' + f +
-      '<div class="row" style="margin-top:16px"><button class="btn ghost" id="back">← Back</button><span class="spacer"></span><button id="go" class="btn dark">Continue →</button></div><div id="msg" class="err"></div></div>');
+    $('app').innerHTML = shell(heroInfo(r, 1) + '<div class="card">' + f +
+      '<div class="row" style="margin-top:16px"><button class="btn ghost" id="back">Back</button><span class="spacer"></span><button id="go" class="btn dark">Continue</button></div><div id="msg" class="err"></div></div>');
     $('back').onclick = function () { screenCode(S.code); };
     $('go').onclick = function () {
       var n = $('nm').value.trim().replace(/\s+/g, ' ');
@@ -102,13 +102,13 @@
       ['💾', 'Your answers are saved while you work.', 'One attempt. If the internet stops, keep working — answers stay on this device.', 'Ответы сохраняются автоматически.']
     ];
     if (r.hasAudio) rules.splice(2, 0, ['🎧', 'Listening: two plays, no pause.', 'A play goes from start to end. If you leave the page while it plays, that play is lost.', 'Аудио нельзя поставить на паузу. Ушли со страницы — попытка сгорает.']);
-    $('app').innerHTML = shell(heroInfo(r, 'Step 2 of 2 · ' + S.name) +
-      '<div class="card"><h3 style="font-size:18px;margin-bottom:14px">Before you start · Перед началом</h3><ul class="rules">' +
+    $('app').innerHTML = shell(heroInfo(r, 2) +
+      '<div class="card"><h3 style="font-size:18px;margin-bottom:16px">Before you start, ' + esc(S.name.split(' ')[0]) + '</h3><ul class="rules">' +
       rules.map(function (x) { return '<li><span class="ri">' + x[0] + '</span><div><b>' + esc(x[1]) + '</b><span>' + esc(x[2]) + '</span><span>' + esc(x[3]) + '</span></div></li>'; }).join('') + '</ul>' +
-      (r.hasAudio ? '<div class="sound"><b>🎧 Sound check · Проверка звука</b><div class="hint" style="margin:4px 0 12px">Put on headphones. Tap the button and listen. · Наденьте наушники.</div>' +
-        '<button class="btn" id="beep" type="button">▶ Test sound</button><label class="check" style="margin-top:12px"><input type="checkbox" id="hear"> I can hear the sound. · Я слышу звук.</label></div>' : '') +
+      (r.hasAudio ? '<div class="sound"><b>Sound check · Проверка звука</b><div class="hint" style="margin:4px 0 12px">Put on headphones. Tap the button and listen. · Наденьте наушники.</div>' +
+        '<button class="btn ghost sm" id="beep" type="button">Play a test sound</button><label class="check" style="margin-top:12px"><input type="checkbox" id="hear"> I can hear the sound. · Я слышу звук.</label></div>' : '') +
       '<label class="check" style="margin-top:12px"><input type="checkbox" id="ok"> I understand the rules. · Я понимаю правила.</label>' +
-      '<button id="go" class="btn dark lg block" style="margin-top:16px" disabled>Start the test</button><div id="msg" class="err"></div></div>');
+      '<button id="go" class="btn lg block" style="margin-top:16px" disabled>Start the test</button><div id="msg" class="err"></div></div>');
     var ready = function () { $('go').disabled = !($('ok').checked && (!$('hear') || $('hear').checked)); };
     $('ok').onchange = ready; if ($('hear')) $('hear').onchange = ready;
     if ($('beep')) $('beep').onclick = function () { try { new Audio(beepUrl()).play().catch(function () {}); } catch (e) {} };
@@ -174,20 +174,21 @@
     var secs = S.test.sections, isReview = S.sec >= secs.length;
     var steps = secs.map(function (s, i) {
       var its = sectionItems(i), done = its.filter(isDone).length;
-      return '<button class="step' + (S.sec === i ? ' cur' : '') + (done === its.length ? ' full' : '') + '" data-step="' + i + '"><b>' + esc(s.key + ' · ' + s.title) + '</b><small>' + done + ' / ' + its.length + '</small><i style="width:' + (100 * done / its.length) + '%"></i></button>';
-    }).join('') + '<button class="step' + (isReview ? ' cur' : '') + '" data-step="' + secs.length + '"><b>✓ Finish</b><small>check &amp; send</small></button>';
+      return '<button class="step' + (S.sec === i ? ' cur' : '') + (done === its.length ? ' full' : '') + '" data-step="' + i + '"><b>' + esc(s.title) + '</b><small>' + done + '/' + its.length + '</small></button>';
+    }).join('') + '<button class="step fin' + (isReview ? ' cur' : '') + '" data-step="' + secs.length + '"><b>Review and send</b></button>';
+    var allDone = S.items.filter(isDone).length;
 
     var body = isReview ? renderReview() : renderSection(secs[S.sec]);
     $('app').innerHTML =
-      '<header class="topbar"><div class="in"><span class="logo">V</span><div class="ttl"><b>' + esc(S.test.title + (S.test.subtitle ? ' · ' + S.test.subtitle : '')) + '</b><span>' + esc(S.name) + '</span></div>' +
+      '<header class="topbar"><div class="in"><span class="logo"><span>V</span></span><div class="ttl"><b>' + esc(S.test.title + (S.test.subtitle ? ' · ' + S.test.subtitle : '')) + '</b><span>' + esc(S.name) + '</span></div>' +
       '<span id="save" class="chip save"><span class="dot"></span><span class="lbl-t">Saved</span></span>' +
-      '<span id="warn" class="chip">⚠ ' + S.strikes + '/' + S.strikesMax + '</span><span id="timer" class="timer">--:--</span></div>' +
-      '<nav class="steps" aria-label="Sections">' + steps + '</nav></header>' +
+      '<span id="warn" class="chip">Warnings ' + S.strikes + '/' + S.strikesMax + '</span><span id="timer" class="timer">--:--</span></div>' +
+      '<nav class="steps" aria-label="Sections">' + steps + '</nav><div class="tprog"><i id="tprog" style="width:' + (100 * allDone / S.items.length) + '%"></i></div></header>' +
       '<main class="t-main' + (isReview ? ' wide' : '') + '"><div class="t-content">' + body + '</div>' + (isReview ? '' : renderSide()) + '</main>' +
       '<footer class="navbar"><div class="in">' +
-      (S.sec > 0 ? '<button class="btn ghost" id="prev">← Back</button>' : '<span style="width:96px"></span>') +
+      (S.sec > 0 ? '<button class="btn ghost" id="prev">Back</button>' : '<span></span>') +
       '<span class="where">' + (isReview ? 'Check your answers' : 'Part ' + (S.sec + 1) + ' of ' + secs.length) + '</span>' +
-      (isReview ? '<button class="btn dark" id="finish">Send the test ✓</button>' : '<button class="btn" id="next">' + (S.sec === secs.length - 1 ? 'Check &amp; finish →' : 'Next →') + '</button>') +
+      (isReview ? '<button class="btn" id="finish">Send the test</button>' : '<button class="btn" id="next">' + (S.sec === secs.length - 1 ? 'Review answers' : 'Next') + '</button>') +
       '</div></footer>';
     updateWarn(); setSaveUI();
     Array.prototype.forEach.call(document.querySelectorAll('[data-step]'), function (b) { b.onclick = function () { go(+b.getAttribute('data-step')); }; });
@@ -217,7 +218,7 @@
     var its = sectionItems(S.sec), all = S.items.filter(isDone).length;
     return '<aside class="side"><div class="card"><h4>This part</h4><div class="qgrid">' +
       its.map(function (it) { return '<button class="qcell' + (isDone(it) ? ' ok' : '') + '" data-jump="' + esc(it.id) + '" title="Question ' + it._n + '">' + (it.type === 'write' ? '✎' : it._n) + '</button>'; }).join('') +
-      '</div><div class="legend"><span><b style="background:var(--lilac)"></b>done</span><span><b style="border:2px solid var(--line-2)"></b>empty</span></div>' +
+      '</div><div class="legend"><span><b style="background:var(--mark)"></b>done</span><span><b style="border:1px solid var(--rule-2)"></b>empty</span></div>' +
       '<div class="sum"><strong id="sumDone">' + all + ' / ' + S.items.length + '</strong>answered in the whole test</div></div></aside>';
   }
 
@@ -226,11 +227,11 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-step]'), function (b) {
       var i = +b.getAttribute('data-step'); if (i >= secs.length) return;
       var its = sectionItems(i), done = its.filter(isDone).length;
-      b.querySelector('small').textContent = done + ' / ' + its.length;
-      b.querySelector('i').style.width = (100 * done / its.length) + '%';
+      b.querySelector('small').textContent = done + '/' + its.length;
       b.classList.toggle('full', done === its.length);
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-jump]'), function (c) { c.classList.toggle('ok', isDone(itemById(c.getAttribute('data-jump')))); });
+    var tp = $('tprog'); if (tp) tp.style.width = (100 * S.items.filter(isDone).length / S.items.length) + '%';
     var sd = $('sumDone'); if (sd) sd.textContent = S.items.filter(isDone).length + ' / ' + S.items.length;
   }
 
@@ -400,12 +401,12 @@
 
   function screenDone(r) {
     var extra = r && r.max ? '<p class="big-score">' + r.score + ' / ' + r.max + '</p>' : '';
-    $('app').innerHTML = shell('<div class="hero" style="text-align:center;margin-top:40px"><div class="done-ic">✓</div><h1>Thank you, ' + esc(S.name.split(' ')[0]) + '!</h1><p>Your answers are saved. Your teacher will show the results in class.</p><p>Ответы сохранены. Результаты преподаватель покажет на уроке.</p></div>' +
-      '<div class="card" style="text-align:center">' + extra + '<p class="muted" style="margin:0">You can close this page now. · Можно закрыть страницу.</p></div>');
+    $('app').innerHTML = shell('<div class="card"><div class="done-ic">✓</div><h1 class="s-title">Thank you, ' + esc(S.name.split(' ')[0]) + '!</h1><p class="s-sub">Your answers are saved. Your teacher will show the results in class.<br>Ответы сохранены. Результаты покажут на уроке.</p>' +
+      extra + '<p class="muted" style="margin:18px 0 0;font-size:14px">You can close this page now. · Можно закрыть страницу.</p></div>');
   }
 
   function screenEnd(icon, title, text) {
-    $('app').innerHTML = shell('<div class="hero" style="text-align:center;margin-top:40px"><div class="done-ic">' + icon + '</div><h1>' + esc(title) + '</h1><p>' + esc(text) + '</p></div>');
+    $('app').innerHTML = shell('<div class="card"><div class="done-ic" style="background:var(--desk);color:var(--ink)">' + icon + '</div><h1 class="s-title" style="font-size:30px">' + esc(title) + '</h1><p class="s-sub">' + esc(text) + '</p></div>');
   }
 
   /* ================================================================ listening */
@@ -624,7 +625,7 @@
     $('okw').onclick = hideOverlay;
   }
 
-  function updateWarn() { var w = $('warn'); if (w) { w.textContent = '⚠ ' + S.strikes + '/' + S.strikesMax; w.classList.toggle('bad', S.strikes > 0); w.title = 'Warnings'; } }
+  function updateWarn() { var w = $('warn'); if (w) { w.textContent = 'Warnings ' + S.strikes + '/' + S.strikesMax; w.classList.toggle('bad', S.strikes > 0); w.title = 'Warnings'; } }
 
   document.addEventListener('visibilitychange', function () {
     if (!S.running) return;

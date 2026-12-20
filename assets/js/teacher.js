@@ -10,7 +10,9 @@
     key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
     users: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>',
     cog: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
-    menu: '<path d="M3 6h18M3 12h18M3 18h18"/>'
+    menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
+    link: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+    out: '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/>'
   };
   function ic(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + IC[n] + '</svg>'; }
   function $(id) { return document.getElementById(id); }
@@ -62,7 +64,7 @@
   function closeModal() { $('ov').innerHTML = ''; }
   function ask(title, text, yes, danger) {
     return new Promise(function (res) {
-      modal('<h2>' + esc(title) + '</h2><p class="muted">' + text + '</p><div class="acts" style="justify-content:flex-end"><button class="btn ghost" id="a_no">Отмена</button><button class="btn ' + (danger ? 'danger' : 'dark') + '" id="a_yes">' + esc(yes || 'OK') + '</button></div>');
+      modal('<h2>' + esc(title) + '</h2><p class="muted">' + text + '</p><div class="acts" style="justify-content:flex-end"><button class="btn ghost" id="a_no">Отмена</button><button class="btn ' + (danger ? 'danger solid' : '') + '" id="a_yes">' + esc(yes || 'OK') + '</button></div>');
       $('a_no').onclick = function () { closeModal(); res(false); };
       $('a_yes').onclick = function () { closeModal(); res(true); };
     });
@@ -71,9 +73,9 @@
   /* ================================================================ login */
   function screenLogin(msg) {
     clearInterval(T.timer);
-    $('app').innerHTML = '<div class="login-wrap"><div class="login"><div class="brand"><span class="logo">V</span><div><b>Verna Tests</b><small style="color:var(--muted)">кабинет учителя</small></div></div>' +
+    $('app').innerHTML = '<div class="login-wrap"><div class="login"><div class="brand"><span class="logo"><span>V</span></span><div><b>Verna Tests</b><small>Кабинет учителя</small></div></div>' +
       '<h1>Вход</h1><p class="muted" style="margin:0 0 16px">Пароль учителя (его знаете только вы).</p>' +
-      '<input id="pw" type="password" class="field" placeholder="Пароль" autocomplete="current-password"><button id="go" class="btn dark lg block" style="margin-top:14px">Войти</button>' +
+      '<input id="pw" type="password" class="field" placeholder="Пароль" autocomplete="current-password"><button id="go" class="btn lg block" style="margin-top:14px">Войти</button>' +
       '<div id="err" class="err">' + esc(msg || '') + '</div><p class="hint" style="margin-top:18px"><a href="./">← Страница для студентов</a></p></div></div>';
     $('go').onclick = login;
     $('pw').onkeydown = function (e) { if (e.key === 'Enter') login(); };
@@ -102,14 +104,14 @@
     var r = route()[0] || '', ov = T.ov || { tests: [], codes: [] };
     var pending = ov.tests.reduce(function (s, t) { return s + (t.pending || 0); }, 0);
     var live = ov.tests.reduce(function (s, t) { return s + (t.live || 0); }, 0);
-    function a(href, key, icon, label, cnt) { return '<a href="' + href + '" class="' + (r === key ? 'cur' : '') + '">' + ic(icon) + '<span>' + label + '</span>' + (cnt ? '<span class="cnt">' + cnt + '</span>' : '') + '</a>'; }
+    function a(href, key, icon, label, cnt, cls) { return '<a href="' + href + '" class="' + (r === key ? 'cur' : '') + '">' + ic(icon) + '<span>' + label + '</span>' + (cnt ? '<span class="cnt' + (cls ? ' ' + cls : '') + '" title="' + (cls ? 'письменные работы ждут оценки' : 'пишут сейчас') + '">' + cnt + '</span>' : '') + '</a>'; }
     $('app').innerHTML = '<div class="app' + (T.present ? ' present' : '') + '">' +
-      '<aside class="sidebar" id="sb"><a class="brand" href="#/"><span class="logo">V</span><div><b>Verna Tests</b><small>кабинет учителя</small></div></a>' +
-      '<nav class="menu">' + a('#/', '', 'home', 'Главная', live ? live + ' пишут' : '') + a('#/tests', 'tests', 'tests', 'Тесты', '') + a('#/import', 'import', 'plus', 'Добавить тест', '') +
-      a('#/codes', 'codes', 'key', 'Коды доступа', '') + a('#/groups', 'groups', 'users', 'Группы', '') + a('#/settings', 'settings', 'cog', 'Настройки', '') + '</nav>' +
-      (pending ? '<div class="chip" style="background:var(--peach);color:var(--ink)">✎ ' + pending + ' письм. ждут оценки</div>' : '') +
-      '<div class="side-foot"><a href="./" target="_blank" style="color:var(--on-ink-soft)">Страница студента ↗</a><button id="logout">Выйти</button><span>API v' + esc(ov.version || '?') + '</span></div></aside>' +
-      '<div><div class="mobile-top"><button class="iconbtn" id="burger" aria-label="Меню" style="color:#fff">' + ic('menu') + '</button><b>Verna Tests</b></div><main class="main" id="main">' + inner + '</main></div></div>';
+      '<aside class="sidebar" id="sb"><a class="brand" href="#/"><span class="logo"><span>V</span></span><div><b>Verna Tests</b><small>Кабинет учителя</small></div></a>' +
+      '<a class="btn block" href="#/import">' + ic('plus') + ' Добавить тест</a>' +
+      '<nav class="menu">' + a('#/', '', 'home', 'Главная', live || '') + a('#/tests', 'tests', 'tests', 'Тесты', pending || '', 'mark') +
+      '<div class="grp-l">Доступ</div>' + a('#/codes', 'codes', 'key', 'Коды доступа', '') + a('#/groups', 'groups', 'users', 'Группы и студенты', '') + '</nav>' +
+      '<div class="side-foot"><a href="./" target="_blank" rel="noopener">' + ic('link') + 'Страница студента</a><a href="#/settings" class="' + (r === 'settings' ? 'cur' : '') + '">' + ic('cog') + 'Настройки</a><button id="logout">' + ic('out') + 'Выйти</button><span class="ver">API ' + esc(ov.version || '?') + '</span></div></aside>' +
+      '<div><div class="mobile-top"><button class="iconbtn" id="burger" aria-label="Меню">' + ic('menu') + '</button><a class="brand" href="#/"><span class="logo"><span>V</span></span><b>Verna Tests</b></a></div><main class="main" id="main">' + inner + '</main></div></div>';
     $('logout').onclick = function () { logout(); };
     $('burger').onclick = function (e) { e.stopPropagation(); $('sb').classList.toggle('open'); };
     document.querySelector('.main').onclick = function () { $('sb').classList.remove('open'); };
@@ -126,7 +128,7 @@
   window.addEventListener('hashchange', render);
 
   function head(title, sub, actions, crumb) {
-    return (crumb ? '<div class="crumb">' + crumb + '</div>' : '') + '<div class="page-head"><div><h1>' + title + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + '</div><span class="spacer"></span>' + (actions || '') + '</div>';
+    return (crumb ? '<div class="crumb">' + crumb + '</div>' : '') + '<div class="page-head"><div><h1>' + title + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + '</div><span class="spacer"></span><div class="row">' + (actions || '') + '</div></div>';
   }
   function kpi(v, l, accent) { return '<div class="kpi' + (accent ? ' accent' : '') + '"><b>' + v + '</b><span>' + l + '</span></div>'; }
   function testById(id) { return (T.ov.tests || []).filter(function (t) { return t.id === id; })[0]; }
@@ -134,25 +136,27 @@
 
   /* ================================================================ home */
   function testCard(t) {
+    var codes = T.ov.codes.filter(function (c) { return c.testId === t.id && c.active && String(c.group).toLowerCase() !== 'demo'; });
     return '<button class="tcard' + (t.status === 'archived' ? ' archived' : '') + '" data-go="#/test/' + esc(t.id) + '"><span class="course">' + esc(t.course || '') + '</span><h3>' + esc(t.title) + '</h3>' +
-      '<span class="sub">' + esc(t.subtitle || '') + '</span><div class="meta"><span class="tag t-mute">' + t.minutes + ' мин</span><span class="tag t-mute">' + t.items + ' вопр. · ' + t.max + ' б.</span>' +
-      (t.hasAudio ? '<span class="tag t-mute">🎧 listening</span>' : '') + (t.hasWriting ? '<span class="tag t-mute">✎ письмо</span>' : '') + (t.status === 'legacy' ? '<span class="tag t-warn">старый .gs</span>' : '') + (t.status === 'archived' ? '<span class="tag t-mute">архив</span>' : '') + '</div>' +
-      '<div class="stats"><div><b>' + t.done + '</b><span>сдали</span></div><div><b>' + (t.avg == null ? '—' : t.avg + '%') + '</b><span>средний</span></div><div><b' + (t.live ? ' style="color:var(--green)"' : '') + '>' + t.live + '</b><span>пишут</span></div></div></button>';
+      '<span class="sub">' + esc(t.subtitle || '') + '</span><div class="meta"><span class="tag t-mute">' + t.minutes + ' мин</span><span class="tag t-mute">' + t.items + ' вопросов</span>' +
+      (t.hasAudio ? '<span class="tag t-mute">Listening</span>' : '') + (t.hasWriting ? '<span class="tag t-mute">Письмо</span>' : '') + (t.live ? '<span class="tag t-live">' + t.live + ' пишут</span>' : '') + (t.pending ? '<span class="tag t-peach">' + t.pending + ' ждут оценки</span>' : '') +
+      (t.status === 'legacy' ? '<span class="tag t-warn">старый .gs</span>' : '') + (t.status === 'archived' ? '<span class="tag t-mute">архив</span>' : '') + '</div>' +
+      (codes.length ? '<div class="codes">' + codes.map(function (c) { return '<span class="code-pill on" title="Открыт для группы ' + esc(c.group) + '">' + esc(c.code) + '</span>'; }).join('') + '</div>' : '') +
+      '<div class="stats" style="margin-top:12px"><div><b>' + t.done + '</b><span>сдали</span></div><div><b>' + (t.avg == null ? '—' : t.avg + '%') + '</b><span>средний балл</span></div><div><b>' + t.live + '</b><span>пишут сейчас</span></div></div></button>';
   }
   function bindGo() { Array.prototype.forEach.call(document.querySelectorAll('[data-go]'), function (b) { b.onclick = function () { location.hash = b.getAttribute('data-go'); }; }); }
 
   function home() {
     var ov = T.ov, tests = ov.tests.filter(function (t) { return t.status !== 'archived'; });
-    tests.sort(function (a, b) { return (b.last || 0) - (a.last || 0) || String(a.title).localeCompare(b.title); });
+    tests.sort(function (a, b) { return (b.live - a.live) || (b.last || 0) - (a.last || 0) || String(a.title).localeCompare(b.title); });
     var live = tests.reduce(function (s, t) { return s + t.live; }, 0), pending = tests.reduce(function (s, t) { return s + t.pending; }, 0);
-    var openCodes = ov.codes.filter(function (c) { return c.active; });
-    var h = head('Добрый день!', 'Ваши тесты, группы и результаты.', '<a class="btn soft" href="#/codes">' + ic('key') + ' Коды</a><a class="btn dark" href="#/import">' + ic('plus') + ' Добавить тест</a>') +
-      '<div class="kpis">' + kpi(tests.length, 'тестов') + kpi(live, 'пишут сейчас', live > 0) + kpi(pending, 'письм. работ ждут оценки') + kpi(openCodes.length, 'открытых кодов') + '</div>';
-    if (openCodes.length) {
-      h += '<div class="note"><b>Открыто сейчас:</b> ' + openCodes.map(function (c) { return '<span class="tag t-ok" style="margin:2px">' + esc(c.code) + '</span> <span class="muted small">' + esc(testName(c.testId)) + ' · ' + esc(c.group) + '</span>'; }).join(' &nbsp; ') + '</div>';
-    }
+    var openCodes = ov.codes.filter(function (c) { return c.active && String(c.group).toLowerCase() !== 'demo'; });
+    var hr = new Date().getHours(), hi = hr < 12 ? 'Доброе утро' : hr < 18 ? 'Добрый день' : 'Добрый вечер';
+    var h = head(hi, live ? 'Сейчас тест пишут ' + live + ' студ. — результаты обновляются сами.' : 'Все тесты и результаты групп.', '<a class="btn ghost" href="#/codes">' + ic('key') + ' Коды доступа</a>') +
+      '<div class="kpis">' + kpi(live, 'пишут сейчас', live > 0) + kpi(pending, 'письменных работ ждут оценки') + kpi(openCodes.length, 'кодов открыто для групп') + kpi(tests.length, 'тестов') + '</div>';
+    if (openCodes.length > 6) h += '<div class="note warn">Открыто ' + openCodes.length + ' кодов. Закройте коды прошедших тестов в разделе <a href="#/codes">Коды доступа</a>, чтобы туда никто не зашёл случайно.</div>';
     h += tests.length ? '<div class="tests-grid">' + tests.map(testCard).join('') + '</div>' :
-      '<div class="empty"><b>Тестов пока нет</b>Добавьте первый тест: «Добавить тест» → вставьте JSON, который я (Claude) для вас подготовил.<br><br><a class="btn dark" href="#/import">Добавить тест</a></div>';
+      '<div class="empty"><b>Тестов пока нет</b>Нажмите «Добавить тест» и вставьте JSON, который подготовил Claude.</div>';
     layout(h); bindGo();
   }
 
@@ -239,14 +243,14 @@
     var d = T.data[T.cur], test = d.test, id = T.cur;
     var codes = T.ov.codes.filter(function (c) { return c.testId === id; });
     var grpOpts = '<option value="__all"' + (T.group === '__all' ? ' selected' : '') + '>Все группы</option>' + T.groups.map(function (g) { return '<option' + (g === T.group ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('');
-    var h = '<div class="hide-present">' + head(esc(test.title) + (test.subtitle ? ' <span class="muted" style="font-size:.6em">' + esc(test.subtitle) + '</span>' : ''), esc(test.course || ''),
-      '<select class="field" id="grp" style="width:auto;padding:9px 12px;font-size:14px">' + grpOpts + '</select>' +
-      '<label class="switch small"><input type="checkbox" id="auto"' + (T.auto ? ' checked' : '') + '> авто 15 с</label>' +
-      '<button class="btn soft sm" id="refresh">↻ Обновить</button><a class="btn soft sm" href="#/preview/' + esc(id) + '">👁 Предпросмотр</a><button class="btn soft sm" id="csv">⬇ CSV</button>',
-      '<a href="#/">Главная</a> / результаты') +
-      '<div class="note row" style="gap:8px">' + (codes.length ? '<b>Коды:</b> ' + codes.map(function (c) {
-        return '<span class="tag ' + (c.active ? 't-ok' : 't-mute') + '">' + esc(c.code) + ' · ' + esc(c.group) + (c.active ? '' : ' · закрыт') + '</span><button class="btn xs soft" data-copy="' + esc(studentLink(c.code)) + '">ссылка</button>';
-      }).join(' ') : '<span class="muted">У этого теста ещё нет кода.</span>') + '<span class="spacer"></span><button class="btn xs dark" id="newcode">+ Код для этого теста</button></div>' +
+    var h = '<div class="hide-present">' + head(esc(test.title) + (test.subtitle ? ' <span class="sub">' + esc(test.subtitle) + '</span>' : ''), esc(test.course || ''),
+      '<select class="field" id="grp" style="width:auto;padding:8px 32px 8px 12px;font-size:14px">' + grpOpts + '</select>' +
+      '<label class="switch small" title="Обновлять каждые 15 секунд"><input type="checkbox" id="auto"' + (T.auto ? ' checked' : '') + '> Автообновление</label>' +
+      '<button class="btn ghost sm" id="refresh">Обновить</button><a class="btn ghost sm" href="#/preview/' + esc(id) + '">Просмотр теста</a><button class="btn ghost sm" id="csv">Скачать CSV</button>',
+      '<a href="#/tests">Тесты</a> / результаты') +
+      '<div class="note row" style="gap:8px"><span class="muted">Коды:</span> ' + (codes.length ? codes.map(function (c) {
+        return '<button class="code-pill' + (c.active ? ' on' : '') + '" style="border:0;cursor:pointer" data-copy="' + esc(studentLink(c.code)) + '" title="' + esc(c.group) + (c.active ? ' — открыт' : ' — закрыт') + '. Нажмите, чтобы скопировать ссылку">' + esc(c.code) + '</button>';
+      }).join(' ') + '<span class="muted small">нажмите на код, чтобы скопировать ссылку</span>' : '<span class="muted">у этого теста ещё нет кода</span>') + '<span class="spacer"></span><button class="btn xs ghost" id="newcode">Новый код для теста</button></div>' +
       '<div id="kpis"></div><div class="tabs" id="tabs"></div></div><div id="body"></div>';
     layout(h);
     $('grp').onchange = function () { T.group = this.value; renderBody(); };
@@ -290,7 +294,7 @@
       var seen = live && a.lastSeen ? Math.round((now - a.lastSeen) / 1000) : null;
       var pw = pendingWrites(a);
       h += '<tr class="click" data-open="' + esc(a.attemptId) + '"><td class="muted">' + (i + 1) + '</td><td><b>' + esc(a.name) + '</b>' + (T.group === '__all' ? '<div class="muted small">' + esc(a.group) + '</div>' : '') + '</td>' +
-        '<td><span class="tag ' + st[1] + '">' + st[0] + '</span>' + (pw && !live ? ' <span class="tag t-peach">✎</span>' : '') + '</td>' +
+        '<td><span class="tag ' + st[1] + '">' + st[0] + '</span>' + (pw && !live ? ' <span class="tag t-peach">письмо</span>' : '') + '</td>' +
         '<td class="nm prog">' + answeredCount(a) + ' / ' + T.items.length + (seen != null ? '<small>сохр. ' + (seen < 60 ? seen + ' с' : Math.round(seen / 60) + ' мин') + ' назад</small>' : '') + '</td>' +
         '<td class="nm"><b>' + (a.score == null ? '—' : a.score) + '</b> / ' + (a.max || T.maxPts) + '</td>' +
         '<td><div class="pct"><div class="bar ' + (p < 50 ? 'low' : p < 70 ? 'mid' : '') + '"><i style="width:' + p + '%"></i></div><span>' + p + '%</span></div></td>' +
@@ -368,7 +372,7 @@
     }).sort(function (a, b) { return a.p - b.p || a.it._n - b.it._n; });
     var h = '<div class="row" style="margin-bottom:12px"><b>' + done.length + ' работ · от самого трудного вопроса</b><span class="spacer"></span>' +
       '<label class="switch small"><input type="checkbox" id="hn"' + (T.hideNames ? ' checked' : '') + '> скрыть имена</label>' +
-      '<button class="btn ' + (T.present ? 'danger' : 'dark') + ' sm" id="pres">' + (T.present ? 'Выйти из показа (Esc)' : '📺 Показать классу') + '</button></div>';
+      '<button class="btn ' + (T.present ? 'danger' : 'ghost') + ' sm" id="pres">' + (T.present ? 'Выйти из показа (Esc)' : 'Показать классу') + '</button></div>';
     var hardest = stats.filter(function (s) { return s.p < 70 && s.it.type !== 'write'; });
     if (hardest.length && !T.present) h += '<div class="callout">Повторить в первую очередь: <b>' + hardest.slice(0, 5).map(function (s) { return '№' + s.it._n + ' (' + s.p + '%)'; }).join(', ') + '</b></div>';
     stats.forEach(function (s) {
@@ -411,7 +415,7 @@
     keys.forEach(function (L) {
       var gp = lp(done, L); if (gp == null) return;
       h += '<tr><td><b>' + esc(lessons[L]) + '</b></td><td><div class="pct"><div class="bar ' + (gp < 50 ? 'low' : gp < 70 ? 'mid' : '') + '"><i style="width:' + gp + '%"></i></div><span>' + gp + '%</span></div></td>' +
-        done.map(function (a) { var p = lp([a], L); return '<td class="nm" style="' + (p < 50 ? 'color:var(--red);font-weight:800' : '') + '">' + p + '%</td>'; }).join('') + '</tr>';
+        done.map(function (a) { var p = lp([a], L); return '<td class="nm" style="' + (p < 50 ? 'color:var(--bad);font-weight:800' : '') + '">' + p + '%</td>'; }).join('') + '</tr>';
     });
     $('body').innerHTML = h + '</table></div>';
   }
@@ -431,24 +435,24 @@
     var panel = document.querySelector('.drawer .panel'), keep = refresh && panel ? panel.scrollTop : 0;
     T.openId = id;
     var st = STATUS[a.status] || [a.status, 't-mute'], ig = integrity(a), test = T.data[T.cur].test, live = a.status === 'IN_PROGRESS';
-    var h = '<div class="drawer" id="dbg"><div class="panel"><div class="row"><h2 style="flex:1">' + esc(a.name) + '</h2><button class="btn ghost sm" id="dclose">Закрыть ✕</button></div>' +
+    var h = '<div class="drawer" id="dbg"><div class="panel"><div class="dhead"><div class="row"><h2 style="flex:1;font-size:22px">' + esc(a.name) + '</h2><button class="btn ghost sm" id="dclose">Закрыть</button></div>' +
       '<div class="row" style="margin-top:10px"><span class="tag ' + st[1] + '">' + st[0] + '</span><span class="tag ' + ig[1] + '">' + ig[0] + '</span>' +
       '<b style="font-size:18px">' + (a.score == null ? '—' : a.score) + ' / ' + (a.max || T.maxPts) + '</b>' +
       '<span class="muted small">группа ' + esc(a.group) + ' · код ' + esc(a.code) + ' · ответов ' + answeredCount(a) + '/' + T.items.length + ' · время ' + mmss(live ? (T.data[T.cur].serverNow - a.startedAt) / 1000 : a.durationSec) + ' · начал ' + fmtDate(a.startedAt, true) + '</span></div>' +
       (ig[2] ? '<div class="note" style="margin-top:10px">Сигналы: ' + esc(ig[2]) + '</div>' : '') + '<div class="row" style="margin-top:10px">';
     if (live) {
-      h += '<button class="btn dark sm" id="dfin">Завершить попытку сейчас</button>';
+      h += '<button class="btn sm" id="dfin">Завершить попытку сейчас</button>';
       Object.keys(test.audio || {}).forEach(function (aid) {
         var used = Number((a.plays || {})[aid]) || 0, g = Number((a.grants || {})[aid]) || 0;
-        h += '<button class="btn soft sm" data-grant="' + esc(aid) + '">🎧 +1 прослушивание «' + esc((test.audio[aid] || {}).title || aid) + '» <span class="muted">(было ' + used + (g ? ', +' + g : '') + ')</span></button>';
+        h += '<button class="btn ghost sm" data-grant="' + esc(aid) + '">+1 прослушивание «' + esc((test.audio[aid] || {}).title || aid) + '» <span class="muted">(было ' + used + (g ? ', +' + g : '') + ')</span></button>';
       });
     }
-    if (a.status !== 'VOID') h += '<button class="btn danger sm" id="dvoid">Аннулировать (разрешить пересдачу)</button>';
+    if (a.status !== 'VOID') h += '<button class="btn danger sm" id="dvoid">Аннулировать и разрешить пересдачу</button>';
     if (a.status === 'VOID' || String(a.group).toLowerCase() === 'demo') h += '<button class="btn ghost sm" id="ddel">Удалить запись</button>';
-    h += '</div>';
+    h += '</div></div><div class="dbody">';
     test.sections.forEach(function (sec) {
       var s = (a.sections || {})[sec.key];
-      h += '<h3 style="margin-top:22px;font-size:16px">' + esc(sec.key + ' · ' + sec.title) + (s ? ' — ' + s.score + '/' + s.max : '') + '</h3>';
+      h += '<h3>' + esc(sec.key + ' · ' + sec.title) + (s ? ' — ' + s.score + '/' + s.max : '') + '</h3>';
       T.items.filter(function (it) { return it._sec === sec.key; }).forEach(function (it) {
         if (it.type === 'write') { h += '<div style="margin-top:8px"><b>' + it._n + '.</b> ' + esc(it.q) + rubricHtml(it) + writeCard(a, it, false) + '</div>'; return; }
         var d = (a.detail || {})[it.id] || {}, ans = fmtAnswer(it, (a.answers || {})[it.id]), ov = (a.overrides || {}).hasOwnProperty(it.id);
@@ -460,11 +464,11 @@
       });
     });
     var evs = (a.events || []).filter(function (e) { return e.e !== 'ans'; });
-    h += '<h3 style="margin-top:24px;font-size:16px">Журнал действий</h3><div class="log">' + (evs.length ? evs.map(function (e) {
+    h += '<h3>Журнал действий</h3><div class="log">' + (evs.length ? evs.map(function (e) {
       var label = EV[e.e] || e.e;
       return '<span class="' + (BAD_EV[e.e] ? 'bad' : '') + '">' + mmss(e.t / 1000) + '  ' + esc(label) + (e.why ? ' — ' + esc(e.why) : '') + (e.ms ? ' (' + Math.round(e.ms / 1000) + ' с)' : '') + (e.k ? ' ' + esc(e.k) : '') +
         (e.e === 'play' ? ' (' + e.n + '-й раз)' : '') + (e.e === 'early' ? ' ' + esc(e.id) : '') + '</span>';
-    }).join('<br>') : 'пусто') + '</div><p class="muted small">Устройство: ' + esc(a.device) + '</p></div></div>';
+    }).join('<br>') : 'пусто') + '</div><p class="muted small">Устройство: ' + esc(a.device) + '</p></div></div></div>';
     $('drawer').innerHTML = h;
     if (keep) document.querySelector('.drawer .panel').scrollTop = keep;
     $('dclose').onclick = closeDrawer;
@@ -500,19 +504,19 @@
   function testsPage() {
     var tests = T.ov.tests.slice().sort(function (a, b) { return (a.status === 'archived') - (b.status === 'archived') || String(a.course).localeCompare(b.course) || String(a.title).localeCompare(b.title); });
     var legacy = tests.filter(function (t) { return t.status === 'legacy'; }).length;
-    var h = head('Тесты', 'Все тесты платформы. Ключи ответов хранятся только в Google-таблице, на сайте их нет.', '<a class="btn dark" href="#/import">' + ic('plus') + ' Добавить тест</a>');
+    var h = head('Тесты и результаты', 'Нажмите на тест, чтобы открыть результаты. Ключи ответов хранятся только в Google-таблице.', '<a class="btn" href="#/import">' + ic('plus') + ' Добавить тест</a>');
     if (legacy) h += '<div class="note">⚠ ' + legacy + ' тест(а) ещё живут в старых файлах Tests_*.gs. Откройте Apps Script, выберите функцию <b>migrateLegacyTests</b> → «Выполнить». После этого старые файлы можно удалить.</div>';
     if (!tests.length) h += '<div class="empty"><b>Тестов пока нет</b><a class="btn dark" href="#/import">Добавить первый</a></div>';
-    else h += '<div class="table-wrap"><table class="t"><tr><th>Тест</th><th>id</th><th>Вопросов</th><th>Время</th><th>Сдали</th><th>Обновлён</th><th>Статус</th><th></th></tr>' + tests.map(function (t) {
-      var st = t.status === 'archived' ? '<span class="tag t-mute">архив</span>' : t.status === 'legacy' ? '<span class="tag t-warn">старый .gs</span>' : '<span class="tag t-green">активен</span>';
-      return '<tr><td><b>' + esc(t.title) + '</b> <span class="muted">' + esc(t.subtitle) + '</span><div class="muted small">' + esc(t.course) + '</div></td><td class="code-font">' + esc(t.id) + '</td><td class="nm">' + t.items + ' · ' + t.max + ' б.</td><td class="nm">' + t.minutes + ' мин</td>' +
-        '<td class="nm">' + t.done + '</td><td class="small">' + fmtDate(t.updatedAt) + '</td><td>' + st + '</td><td><div class="row" style="gap:6px;flex-wrap:nowrap">' +
-        '<a class="btn xs soft" href="#/test/' + esc(t.id) + '">Результаты</a><a class="btn xs soft" href="#/preview/' + esc(t.id) + '">👁</a><button class="btn xs soft" data-dl="' + esc(t.id) + '" title="Скачать JSON">⬇</button>' +
-        '<button class="btn xs soft" data-edit="' + esc(t.id) + '" title="Изменить JSON">✎</button>' +
-        (t.status !== 'legacy' ? '<button class="btn xs soft" data-arch="' + esc(t.id) + '" data-st="' + (t.status === 'archived' ? 'active' : 'archived') + '">' + (t.status === 'archived' ? 'Вернуть' : 'В архив') + '</button>' : '') +
-        (t.status !== 'legacy' && !t.done && !t.live ? '<button class="btn xs ghost" data-del="' + esc(t.id) + '" title="Удалить">✕</button>' : '') + '</div></td></tr>';
+    else h += '<div class="table-wrap"><table class="t"><tr><th>Тест</th><th>Вопросов</th><th>Время</th><th>Сдали</th><th>Средний</th><th>Статус</th><th></th></tr>' + tests.map(function (t) {
+      var st = t.status === 'archived' ? '<span class="tag t-mute">в архиве</span>' : t.status === 'legacy' ? '<span class="tag t-warn">старый .gs</span>' : (t.live ? '<span class="tag t-live">' + t.live + ' пишут</span>' : '<span class="tag t-ok">активен</span>');
+      return '<tr class="click" data-row="' + esc(t.id) + '"><td><b>' + esc(t.title) + '</b> <span class="muted">' + esc(t.subtitle) + '</span><div class="muted small">' + esc(t.course) + ' <span class="code-font" style="opacity:.7">' + esc(t.id) + '</span></div></td><td class="nm">' + t.items + (t.max !== t.items ? ' <span class="muted">(' + t.max + ' б.)</span>' : '') + '</td><td class="nm">' + t.minutes + ' мин</td>' +
+        '<td class="nm">' + t.done + (t.pending ? ' <span class="tag t-peach">' + t.pending + ' ждут</span>' : '') + '</td><td class="nm">' + (t.avg == null ? '—' : t.avg + '%') + '</td><td>' + st + '</td><td class="acts">' +
+        '<a class="btn xs ghost" href="#/preview/' + esc(t.id) + '">Просмотр</a> <button class="btn xs ghost" data-edit="' + esc(t.id) + '">Изменить</button> <button class="btn xs ghost" data-dl="' + esc(t.id) + '">JSON</button> ' +
+        (t.status !== 'legacy' ? '<button class="btn xs ghost" data-arch="' + esc(t.id) + '" data-st="' + (t.status === 'archived' ? 'active' : 'archived') + '">' + (t.status === 'archived' ? 'Вернуть' : 'В архив') + '</button> ' : '') +
+        (t.status !== 'legacy' && !t.done && !t.live ? '<button class="btn xs danger" data-del="' + esc(t.id) + '">Удалить</button>' : '') + '</td></tr>';
     }).join('') + '</table></div>';
     layout(h);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-row]'), function (r) { r.onclick = function (e) { if (e.target.closest('.acts')) return; location.hash = '#/test/' + r.getAttribute('data-row'); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-dl]'), function (b) {
       b.onclick = function () { tcall('getTest', { id: b.getAttribute('data-dl') }).then(function (r) { download(r.test.id + '.json', JSON.stringify(r.test, null, 2), 'application/json'); }).catch(fail); };
     });
@@ -548,10 +552,10 @@
   function importPage() {
     var draft = T.draft || '';
     var h = head('Добавить или изменить тест', 'Вставьте JSON теста (его готовит Claude по вашему запросу) или откройте файл .json. Затем «Проверить» → посмотрите предпросмотр → «Сохранить».', '', '<a href="#/tests">Тесты</a> / импорт') +
-      '<div class="card flat"><div class="row" style="margin-bottom:10px"><label class="btn soft sm" style="cursor:pointer">📂 Открыть файл .json<input type="file" id="file" accept=".json,.txt,.js,.gs,application/json" hidden></label>' +
+      '<div class="card flat"><div class="row" style="margin-bottom:10px"><label class="btn soft sm" style="cursor:pointer">Открыть файл .json<input type="file" id="file" accept=".json,.txt,.js,.gs,application/json" hidden></label>' +
       '<button class="btn soft sm" id="tpl">Пример формата</button><span class="spacer"></span><span class="muted small" id="len"></span></div>' +
       '<textarea class="field code-font" id="json" rows="16" spellcheck="false" placeholder="{ &quot;id&quot;: &quot;bloom-pt6&quot;, &quot;title&quot;: &quot;Progress test 6&quot;, … }">' + esc(draft) + '</textarea>' +
-      '<div class="row" style="margin-top:12px"><button class="btn dark" id="check">Проверить</button><button class="btn ok" id="save" disabled>💾 Сохранить тест</button><span class="spacer"></span><a class="muted small" href="#/tests">Отмена</a></div>' +
+      '<div class="row" style="margin-top:12px"><button class="btn ghost" id="check">Проверить</button><button class="btn" id="save" disabled>Сохранить тест</button><span class="spacer"></span><a class="muted small" href="#/tests">Отмена</a></div>' +
       '<div id="res" style="margin-top:14px"></div></div><div id="pv" style="margin-top:18px"></div>';
     layout(h);
     var parsed = null;
@@ -580,7 +584,7 @@
         (exists ? '<br>⚠ Тест с id <b>' + esc(p.test.id) + '</b> уже есть — при сохранении он будет заменён (результаты студентов останутся).' : '') + (p.js ? '<br>Текст был в формате JS (из старого .gs) — сохранится как JSON.' : '') + '</div>';
       if (v.warnings.length) h2 += '<div class="note" style="margin-top:10px">Замечания (можно сохранить и так):<ul style="margin:6px 0 0">' + v.warnings.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
       $('res').innerHTML = h2;
-      if (!v.errors.length) { parsed = p.test; $('save').disabled = false; $('save').textContent = exists ? '💾 Заменить тест' : '💾 Сохранить тест'; $('pv').innerHTML = previewHtml(JSON.parse(JSON.stringify(p.test))); bindPreview(); }
+      if (!v.errors.length) { parsed = p.test; $('save').disabled = false; $('save').textContent = exists ? 'Заменить тест' : 'Сохранить тест'; $('pv').innerHTML = previewHtml(JSON.parse(JSON.stringify(p.test))); bindPreview(); }
     }
     function save(test, overwrite) {
       $('save').disabled = true;
@@ -616,7 +620,7 @@
       var its = bl._items.map(function (it) { return R.item(it, {}, { key: true }); }).join('');
       body += bl.text ? '<div class="split">' + R.passage(bl.text) + '<div>' + its + '</div></div>' : its;
     });
-    return '<div class="preview-frame"><div class="pv-head">👁 Предпросмотр · ' + esc(test.title) + ' · ответы подсвечены зелёным (студенты их не видят)<span class="spacer"></span>' + test.minutes + ' мин</div>' +
+    return '<div class="preview-frame"><div class="pv-head"><b>' + esc(test.title) + '</b><span class="key">правильные ответы</span><span class="muted">так их видите только вы</span><span class="spacer"></span>' + test.minutes + ' мин</div>' +
       '<div class="pv-body"><div class="tabs" style="margin-top:14px">' + tabs + '</div>' + body + '</div></div>';
   }
   function bindPreview(test) {
@@ -649,25 +653,33 @@
   }
 
   function codesPage() {
-    var codes = T.ov.codes.slice().sort(function (a, b) { return (b.active - a.active) || a.code.localeCompare(b.code); });
-    var h = head('Коды доступа', 'Студент вводит код (или открывает ссылку с кодом) и попадает в нужный тест. Закрытый код не пускает никого.', '<button class="btn dark" id="add">' + ic('plus') + ' Новый код</button>');
-    if (!codes.length) h += '<div class="empty"><b>Кодов пока нет</b>Создайте код для теста и группы.</div>';
-    else h += '<div class="table-wrap"><table class="t"><tr><th>Код</th><th>Тест</th><th>Группа</th><th>Открыт</th><th>Окно</th><th>Заметка</th><th></th></tr>' + codes.map(function (c) {
-      var win = c.from || c.to ? (c.from ? 'с ' + fmtDate(c.from, true) : '') + (c.to ? ' до ' + fmtDate(c.to, true) : '') : '<span class="muted">всегда</span>';
-      return '<tr><td><b class="code-font" style="font-size:15px">' + esc(c.code) + '</b></td><td>' + esc(testName(c.testId)) + '</td><td>' + esc(c.group) + '</td>' +
-        '<td><label class="switch"><input type="checkbox" data-tog="' + esc(c.code) + '"' + (c.active ? ' checked' : '') + '></label></td><td class="small">' + win + '</td><td class="small muted">' + esc(c.note) + '</td>' +
-        '<td><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn xs soft" data-link="' + esc(c.code) + '">🔗 Ссылка</button><button class="btn xs soft" data-ed="' + esc(c.code) + '">✎</button><button class="btn xs ghost" data-rm="' + esc(c.code) + '">✕</button></div></td></tr>';
-    }).join('') + '</table></div>';
-    h += '<p class="muted small" style="margin-top:14px">Совет: для своей пробы делайте отдельный код с группой <b>Demo</b> — такие попытки не смешиваются с результатами класса, и их можно удалять.</p>';
+    var byGroup = {};
+    T.ov.codes.forEach(function (c) { (byGroup[c.group] = byGroup[c.group] || []).push(c); });
+    var groups = Object.keys(byGroup).sort(function (a, b) { return (a.toLowerCase() === 'demo') - (b.toLowerCase() === 'demo') || a.localeCompare(b); });
+    var h = head('Коды доступа', 'Студент открывает ссылку с кодом и сразу попадает в свой тест. Закрытый код никого не пускает.', '<button class="btn" id="add">' + ic('plus') + ' Новый код</button>');
+    if (!groups.length) h += '<div class="empty"><b>Кодов пока нет</b>Создайте код для теста и группы.</div>';
+    groups.forEach(function (g) {
+      var codes = byGroup[g].sort(function (a, b) { return a.code.localeCompare(b.code, undefined, { numeric: true }); });
+      var open = codes.filter(function (c) { return c.active; }).length;
+      h += '<h2 class="sec-title">' + esc(g) + ' <span class="tag t-mute">' + codes.length + ' кодов' + (open ? ', открыто ' + open : '') + '</span>' + (g.toLowerCase() === 'demo' ? '<span class="muted small" style="font-weight:400">для ваших проверок, в статистику класса не входят</span>' : '') + '</h2>' +
+        '<div class="table-wrap"><table class="t"><tr><th style="width:130px">Код</th><th>Тест</th><th style="width:90px">Открыт</th><th style="width:200px">Когда</th><th style="width:1%"></th></tr>' + codes.map(function (c) {
+          var t = testById(c.testId), tn = t ? t.title + (t.subtitle ? ' — ' + t.subtitle : '') : c.testId;
+          var showNote = c.note && (!t || c.note.indexOf(t.title) < 0);
+          var win = c.from || c.to ? (c.from ? 'с ' + fmtDate(c.from, true) : '') + (c.to ? ' до ' + fmtDate(c.to, true) : '') : '<span class="muted">без ограничений</span>';
+          return '<tr><td><span class="code-pill' + (c.active ? ' on' : '') + '">' + esc(c.code) + '</span></td><td>' + esc(tn) + (showNote ? '<div class="muted small">' + esc(c.note) + '</div>' : '') + '</td>' +
+            '<td><label class="switch" title="' + (c.active ? 'Закрыть' : 'Открыть') + '"><input type="checkbox" data-tog="' + esc(c.code) + '"' + (c.active ? ' checked' : '') + '></label></td><td class="small">' + win + '</td>' +
+            '<td class="acts"><button class="btn xs ghost" data-link="' + esc(c.code) + '">Копировать ссылку</button> <button class="btn xs ghost" data-ed="' + esc(c.code) + '">Изменить</button> <button class="btn xs danger" data-rm="' + esc(c.code) + '">Удалить</button></td></tr>';
+        }).join('') + '</table></div>';
+    });
     layout(h);
     $('add').onclick = function () { codeForm({ active: true }); };
     function find(code) { return T.ov.codes.filter(function (c) { return c.code === code; })[0]; }
-    Array.prototype.forEach.call(document.querySelectorAll('[data-link]'), function (b) { b.onclick = function () { copy(studentLink(b.getAttribute('data-link')), 'Ссылка для студентов скопирована'); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-link]'), function (b) { b.onclick = function () { copy(studentLink(b.getAttribute('data-link')), 'Ссылка скопирована — отправьте её группе'); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-ed]'), function (b) { b.onclick = function () { codeForm(find(b.getAttribute('data-ed')), null, true); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-tog]'), function (b) {
       b.onchange = function () {
         var c = Object.assign({}, find(b.getAttribute('data-tog')), { active: b.checked });
-        tcall('saveCode', { code: c, original: c.code }).then(loadOverview).then(function () { toast(c.code + (c.active ? ' открыт' : ' закрыт')); }).catch(function (e) { b.checked = !b.checked; fail(e); });
+        tcall('saveCode', { code: c, original: c.code }).then(loadOverview).then(function () { toast(c.code + (c.active ? ' открыт' : ' закрыт')); codesPage(); }).catch(function (e) { b.checked = !b.checked; fail(e); });
       };
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-rm]'), function (b) {
@@ -692,7 +704,7 @@
       '<div><label class="lbl">Закрыть в (необязательно)</label><input class="field" type="datetime-local" id="c_to" value="' + toLocalInput(c.to) + '"></div>' +
       '<div class="full"><label class="lbl">Заметка</label><input class="field" id="c_note" value="' + esc(c.note || '') + '" placeholder="Progress test 6 · Lessons 23–26"></div>' +
       '<div class="full"><label class="switch"><input type="checkbox" id="c_active"' + (c.active ? ' checked' : '') + '> Код открыт — студенты могут начать</label></div></div>' +
-      '<div class="err" id="c_err"></div><div class="acts" style="justify-content:flex-end"><button class="btn ghost" id="c_no">Отмена</button><button class="btn dark" id="c_yes">Сохранить</button></div>');
+      '<div class="err" id="c_err"></div><div class="acts" style="justify-content:flex-end"><button class="btn ghost" id="c_no">Отмена</button><button class="btn" id="c_yes">Сохранить</button></div>');
     if (!editing) $('c_code').focus();
     $('c_no').onclick = closeModal;
     $('c_yes').onclick = function () {
@@ -710,12 +722,12 @@
   /* ================================================================ groups */
   function groupsPage() {
     var roster = T.ov.roster || {}, groups = allGroups();
-    var h = head('Группы и списки студентов', 'Если у группы есть список, студент не пишет имя, а выбирает его — меньше опечаток и дублей.', '<button class="btn dark" id="addg">' + ic('plus') + ' Группа</button>');
+    var h = head('Группы и списки студентов', 'Если у группы есть список, студент не пишет имя, а выбирает его — меньше опечаток и дублей.', '<button class="btn" id="addg">' + ic('plus') + ' Группа</button>');
     if (!groups.length) h += '<div class="empty"><b>Групп пока нет</b>Группа появляется, когда вы создаёте код или список.</div>';
     groups.forEach(function (g) {
       var names = roster[g] || [], codes = T.ov.codes.filter(function (c) { return c.group === g; });
       h += '<div class="grp"><div class="row"><h3>' + esc(g) + '</h3><span class="tag t-mute">' + names.length + ' студ.</span>' + codes.map(function (c) { return '<span class="tag ' + (c.active ? 't-ok' : 't-mute') + '">' + esc(c.code) + '</span>'; }).join('') +
-        '<span class="spacer"></span><button class="btn sm soft" data-g="' + esc(g) + '">✎ Список</button></div>' +
+        '<span class="spacer"></span><button class="btn sm ghost" data-g="' + esc(g) + '">Изменить список</button></div>' +
         (names.length ? '<div class="names">' + names.map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('') + '</div>' : '<p class="muted small" style="margin:8px 0 0">Списка нет — студенты этой группы вписывают имя сами.</p>') + '</div>';
     });
     layout(h);
@@ -727,7 +739,7 @@
     modal('<h2>' + (g ? 'Список: ' + esc(g) : 'Новая группа') + '</h2><div style="margin-top:14px">' + (g ? '' : '<label class="lbl">Название группы</label><input class="field" id="r_g" placeholder="Verna A2 Class" style="margin-bottom:14px">') +
       '<label class="lbl">Студенты — по одному на строку</label><textarea class="field" id="r_n" rows="10" placeholder="Aida Serikova&#10;Timur Bekov">' + esc(names.join('\n')) + '</textarea>' +
       '<p class="hint">Имена пишите латиницей, как студенты увидят их в списке. Пустой список = студенты вписывают имя сами.</p></div>' +
-      '<div class="err" id="r_err"></div><div class="acts" style="justify-content:flex-end"><button class="btn ghost" id="r_no">Отмена</button><button class="btn dark" id="r_yes">Сохранить</button></div>');
+      '<div class="err" id="r_err"></div><div class="acts" style="justify-content:flex-end"><button class="btn ghost" id="r_no">Отмена</button><button class="btn" id="r_yes">Сохранить</button></div>');
     $('r_no').onclick = closeModal;
     $('r_yes').onclick = function () {
       var group = g || $('r_g').value.trim();
@@ -741,24 +753,22 @@
 
   /* ================================================================ settings */
   function settingsPage() {
-    var h = head('Настройки', '', '') +
-      '<div class="card flat" style="margin-bottom:14px"><h3 style="font-size:17px;margin-bottom:12px">Подключение</h3><div id="st_info" class="muted"><span class="spinner"></span></div></div>' +
-      '<div class="card flat" style="margin-bottom:14px"><h3 style="font-size:17px">Адрес сайта</h3><p class="muted small">Нужен, чтобы старые ссылки вида …/exec?code=… автоматически открывали новый сайт.</p>' +
-      '<div class="row"><input class="field" id="site" style="flex:1;min-width:240px" value="' + esc(siteBase()) + '"><button class="btn dark" id="savesite">Сохранить</button></div></div>' +
-      '<div class="card flat"><h3 style="font-size:17px;margin-bottom:12px">Сменить пароль</h3><div class="form-grid"><div><label class="lbl">Текущий пароль</label><input class="field" type="password" id="pw0" autocomplete="current-password"></div>' +
-      '<div><label class="lbl">Новый пароль (от 8 символов)</label><input class="field" type="password" id="pw1" autocomplete="new-password"></div></div>' +
-      '<div class="err" id="pw_err"></div><button class="btn dark" id="savepw" style="margin-top:6px">Сменить пароль</button></div>';
+    var h = head('Настройки', '', '') + '<div class="card flat">' +
+      '<div class="settings-sec"><div><h3>Подключение</h3><p class="d">Сервер в Google Apps Script и таблица с данными.</p></div><div id="st_info" class="muted"><span class="spinner"></span></div></div>' +
+      '<div class="settings-sec"><div><h3>Адрес сайта</h3><p class="d">Старые ссылки …/exec?code=… будут открывать этот адрес.</p></div><div class="row"><input class="field" id="site" style="flex:1;min-width:240px" value="' + esc(siteBase()) + '"><button class="btn ghost" id="savesite">Сохранить</button></div></div>' +
+      '<div class="settings-sec"><div><h3>Пароль</h3><p class="d">Минимум 8 символов. После смены войдите заново на других устройствах.</p></div><div><div class="form-grid"><div><label class="lbl">Текущий пароль</label><input class="field" type="password" id="pw0" autocomplete="current-password"></div>' +
+      '<div><label class="lbl">Новый пароль</label><input class="field" type="password" id="pw1" autocomplete="new-password"></div></div>' +
+      '<div class="err" id="pw_err"></div><button class="btn" id="savepw">Сменить пароль</button></div></div></div>';
     layout(h);
     tcall('settings').then(function (r) {
-      $('st_info').innerHTML = '<div class="row"><span class="tag t-green">✓ API работает</span><span>версия ' + esc(r.version) + '</span></div>' +
+      $('st_info').innerHTML = '<div class="row"><span class="tag t-ok">Работает</span><span class="small">версия ' + esc(r.version) + '</span></div>' +
         '<div class="copy" style="margin-top:10px"><code>' + esc(API.url()) + '</code></div>' +
-        '<p style="margin:10px 0 0"><a href="' + esc(r.sheetUrl) + '" target="_blank" rel="noopener">Открыть Google-таблицу с данными ↗</a></p>' +
-        (r.siteUrl ? '<p class="small muted" style="margin:6px 0 0">Сохранённый адрес сайта: ' + esc(r.siteUrl) + '</p>' : '');
+        '<p style="margin:10px 0 0"><a href="' + esc(r.sheetUrl) + '" target="_blank" rel="noopener">Открыть Google-таблицу с данными</a></p>';
     }).catch(function (e) { $('st_info').innerHTML = '<span class="tag t-bad">Нет связи</span> ' + esc(e.message); });
-    $('savesite').onclick = function () { tcall('saveSettings', { siteUrl: $('site').value.trim() }).then(function () { toast('Адрес сохранён'); settingsPage(); }).catch(fail); };
+    $('savesite').onclick = function () { tcall('saveSettings', { siteUrl: $('site').value.trim() }).then(function () { toast('Адрес сохранён'); }).catch(fail); };
     $('savepw').onclick = function () {
       $('pw_err').textContent = '';
-      tcall('saveSettings', { oldPassword: $('pw0').value, newPassword: $('pw1').value }).then(function () { $('pw0').value = $('pw1').value = ''; toast('Пароль изменён ✓'); })
+      tcall('saveSettings', { oldPassword: $('pw0').value, newPassword: $('pw1').value }).then(function () { $('pw0').value = $('pw1').value = ''; toast('Пароль изменён'); })
         .catch(function (e) { $('pw_err').textContent = e.message === 'The current password is wrong.' ? 'Текущий пароль неверный.' : e.message === 'The new password needs at least 8 characters.' ? 'Новый пароль — минимум 8 символов.' : e.message; });
     };
   }
