@@ -1,0 +1,111 @@
+{
+  "id": "demo-sample",
+  "title": "Demo test",
+  "subtitle": "All question types",
+  "course": "Verna English · Demo",
+  "minutes": 15,
+  "strikes": 5,
+  "showScore": true,
+  "audio": {
+    "r1": {
+      "title": "Are you free on Friday?",
+      "credit": "VOA Learning English · Let’s Learn English, Level 1, Lesson 17 (public domain)",
+      "src": [
+        "https://voa-audio.voanews.eu/vle/2016/06/07/3cb6442c-001f-4fd7-bf37-7507a49e89e4.mp3",
+        "https://voa-audio.voanews.eu/vle/2016/06/07/3cb6442c-001f-4fd7-bf37-7507a49e89e4_hq.mp3"
+      ]
+    }
+  },
+  "lessons": {
+    "1": "L1 Present simple",
+    "2": "L2 Free time and plans"
+  },
+  "sections": [
+    {
+      "key": "L",
+      "title": "Listening",
+      "intro": "Anna and Marsha want to see a film together. Read the questions first, then press Play. You can listen two times.",
+      "words": [
+        { "en": "to jog", "ru": "бегать", "kz": "жүгіру" },
+        { "en": "busy", "ru": "занят", "kz": "бос емес" }
+      ],
+      "blocks": [
+        {
+          "audio": "r1",
+          "plays": 2,
+          "items": [
+            { "id": "L1", "type": "mc", "lesson": 2, "q": "What do Anna and Marsha want to do?", "o": ["see a film", "play football", "go shopping", "cook dinner"], "a": "see a film" },
+            { "id": "L2", "type": "mc", "lesson": 2, "q": "When do they see the film in the end?", "o": ["on Thursday", "on Friday night", "on Saturday afternoon", "on Sunday morning"], "a": "on Saturday afternoon" }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "B",
+      "title": "Grammar",
+      "intro": "Read each instruction carefully.",
+      "blocks": [
+        {
+          "title": "B1 · Choose the correct answer",
+          "shuffle": true,
+          "items": [
+            { "id": "B1", "type": "mc", "lesson": 1, "q": "My sister ___ in a hospital.", "o": ["work", "works", "is work", "working"], "a": "works" },
+            { "id": "B2", "type": "mc", "lesson": 1, "q": "___ your brother play football?", "o": ["Do", "Does", "Is", "Are"], "a": "Does" }
+          ]
+        },
+        {
+          "title": "B2 · Write the correct form",
+          "items": [
+            { "id": "B3", "type": "gap", "lesson": 1, "q": "Aizhan {1} (watch) TV every evening.", "blanks": [{ "accept": ["watches"] }] },
+            { "id": "B4", "type": "gap", "lesson": 2, "q": "See you {1} Monday {2} six o’clock.", "blanks": [{ "opts": ["at", "on", "in"], "accept": ["on"] }, { "opts": ["at", "on", "in"], "accept": ["at"] }] },
+            { "id": "B5", "type": "gap", "lesson": 1, "q": "✗ My sister don’t work at the weekend. {1}", "blanks": [{ "wide": true, "accept": ["My sister doesn't work at the weekend", "My sister does not work at the weekend"] }] }
+          ]
+        },
+        {
+          "title": "B3 · Put the words in order",
+          "items": [
+            { "id": "B6", "type": "order", "lesson": 2, "q": "Make the question.", "tokens": ["How", "often", "do", "you", "go", "to", "the", "gym"], "end": "?", "accept": ["How often do you go to the gym"] }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "C",
+      "title": "Reading",
+      "intro": "Read the message. Then answer. “Doesn’t say” = the message doesn’t give this information.",
+      "blocks": [
+        {
+          "text": {
+            "title": "A message from Zhanar",
+            "paragraphs": [
+              "Hi everyone! I’m Zhanar. I live in Kyzylorda with my husband and our son. I work in a pharmacy and I start work at eight.",
+              "On Sunday morning we always walk in the park. In the evening I usually call my sister. She lives in Almaty."
+            ]
+          },
+          "keepOrder": true,
+          "items": [
+            { "id": "C1", "type": "mc", "lesson": 1, "q": "Zhanar starts work at eight.", "o": ["True", "False", "Doesn’t say"], "a": "True" },
+            { "id": "C2", "type": "mc", "lesson": 2, "q": "Zhanar’s sister has two children.", "o": ["True", "False", "Doesn’t say"], "a": "Doesn’t say" }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "W",
+      "title": "Writing",
+      "intro": "Write 30–50 words.",
+      "blocks": [
+        {
+          "items": [
+            {
+              "id": "W1", "type": "write", "lesson": 1, "points": 5, "minWords": 30, "maxWords": 50,
+              "q": "Write about your typical Saturday.",
+              "task": ["What time do you get up?", "What do you usually do?", "Who do you spend the day with?"],
+              "rubric": ["Task and length — 0–1", "Present simple correct — 0–2", "Vocabulary and linking — 0–2"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

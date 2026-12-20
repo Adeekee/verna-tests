@@ -1,0 +1,6 @@
+# Never commit real tests: answer keys must stay in the Google Sheet.
+private/
+tests-private/
+*.private.json
+.DS_Store
+Thumbs.db
