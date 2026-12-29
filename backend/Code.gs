@@ -18,7 +18,7 @@
  * Answer keys never leave this script: a student only receives publicTest_(test).
  */
 
-var VERSION = '3.5';
+var VERSION = '3.6';
 
 var CONFIG = {
   DEFAULT_PASSWORD: 'verna-bloom', // used only until you change it in the cabinet (Settings)
@@ -55,6 +55,7 @@ function doPost(e) {
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.action === 'ping') return out_({ ok: true, version: VERSION, serverNow: Date.now() });
+  if (p.action === 'diag') return out_(diag_());
   // Old links (…/exec?code=BLOOM5) are sent to the new site.
   var site = prop_('SITE_URL');
   var html;
@@ -120,6 +121,29 @@ function wrap_(res) {
   if (res.ok === undefined) res.ok = true;
   res.serverNow = Date.now();
   return res;
+}
+
+/** Read-only self-check (…/exec?action=diag). Shows which spreadsheet the web app opens and what it can read. No student data. */
+function diag_() {
+  var r = { version: VERSION, steps: [] };
+  function step(name, fn) {
+    try { var v = fn(); r.steps.push({ step: name, ok: true, value: v }); return v; }
+    catch (e) { r.steps.push({ step: name, ok: false, error: String(e && e.message || e) }); return null; }
+  }
+  var id = prop_('SS_ID') || '';
+  r.ssIdProp = id ? id.slice(0, 6) + '…' + id.slice(-4) : '(none)';
+  var active = step('getActiveSpreadsheet', function () { var a = SpreadsheetApp.getActiveSpreadsheet(); return a ? a.getId().slice(0, 6) + '…' + a.getId().slice(-4) : null; });
+  var byId = step('openById(SS_ID)', function () { return SpreadsheetApp.openById(id).getName(); });
+  [SHEET_ATTEMPTS, SHEET_CODES, SHEET_ROSTER, SHEET_TESTS].forEach(function (n) {
+    step('active: ' + n + ' rows/cols', function () { var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(n); return sh ? sh.getLastRow() + '/' + sh.getLastColumn() : 'missing'; });
+    step('byId: ' + n + ' rows/cols', function () { var sh = SpreadsheetApp.openById(id).getSheetByName(n); return sh ? sh.getLastRow() + '/' + sh.getLastColumn() : 'missing'; });
+  });
+  step('byId: Attempts values', function () { var v = SpreadsheetApp.openById(id).getSheetByName(SHEET_ATTEMPTS).getDataRange().getValues(); return v.length + ' rows, ' + JSON.stringify(v).length + ' chars'; });
+  step('lock + Attempts rows', function () { return withLock_(function () { return SpreadsheetApp.openById(id).getSheetByName(SHEET_ATTEMPTS).getLastRow(); }); });
+  step('sheet_(Attempts) via ss_()', function () { return sheet_(SHEET_ATTEMPTS).getLastRow(); });
+  step('sheet_(Codes) via ss_()', function () { return sheet_(SHEET_CODES).getLastRow(); });
+  step('sheet list', function () { return SpreadsheetApp.openById(id).getSheets().map(function (s) { return s.getName() + (s.getSheetProtection && s.getProtections(SpreadsheetApp.ProtectionType.SHEET).length ? ' (protected)' : ''); }).join(', '); });
+  return r;
 }
 
 /* ================================================================== setup & sheets */
