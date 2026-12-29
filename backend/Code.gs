@@ -18,7 +18,7 @@
  * Answer keys never leave this script: a student only receives publicTest_(test).
  */
 
-var VERSION = '3.7';
+var VERSION = '3.8';
 
 var CONFIG = {
   DEFAULT_PASSWORD: 'verna-bloom', // used only until you change it in the cabinet (Settings)
@@ -145,14 +145,7 @@ function diag_() {
   step('sheet_(Codes) via ss_()', function () { return sheet_(SHEET_CODES).getLastRow(); });
   step('readTable_(Attempts)', function () { return readTable_(SHEET_ATTEMPTS).length; });
   step('getTest_ then sheet_(Attempts)', function () { var k = Object.keys(TESTS)[0] || 'bloom-pt1'; getTest_(k); return sheet_(SHEET_ATTEMPTS).getLastRow(); });
-  step('write to Diag sheet', function () {
-    var ss = ss_(), sh = ss.getSheetByName('Diag') || ss.insertSheet('Diag');
-    sh.getRange(1, 1, 1, 2).setValues([['last check', new Date()]]); return 'ok';
-  });
-  step('lock + read + write Diag', function () { return withLock_(function () { readTable_(SHEET_ATTEMPTS); var sh = ss_().getSheetByName('Diag'); sh.getRange(2, 1, 1, 2).setValues([['lock check', new Date()]]); return sheet_(SHEET_ATTEMPTS).getLastRow(); }); });
   step('Attempts: longest cell', function () { var v = SpreadsheetApp.openById(id).getSheetByName(SHEET_ATTEMPTS).getDataRange().getValues(), m = 0, at = ''; v.forEach(function (row, i) { row.forEach(function (c, j) { var l = String(c).length; if (l > m) { m = l; at = 'r' + (i + 1) + ' c' + (j + 1); } }); }); return m + ' chars at ' + at; });
-  step('Attempts: rewrite row 2 + flush', function () { var sh = SpreadsheetApp.openById(id).getSheetByName(SHEET_ATTEMPTS); if (sh.getLastRow() < 2) return 'no rows'; var rg = sh.getRange(2, 1, 1, sh.getLastColumn()); rg.setValues(rg.getValues()); SpreadsheetApp.flush(); return 'ok'; });
-  step('Attempts: append + delete + flush', function () { var sh = SpreadsheetApp.openById(id).getSheetByName(SHEET_ATTEMPTS); sh.appendRow(['diag-test-row']); SpreadsheetApp.flush(); var last = sh.getLastRow(); if (String(sh.getRange(last, 1).getValue()) === 'diag-test-row') sh.deleteRow(last); SpreadsheetApp.flush(); return 'ok'; });
   step('Attempts: grid size', function () { var sh = SpreadsheetApp.openById(id).getSheetByName(SHEET_ATTEMPTS); return sh.getMaxRows() + 'x' + sh.getMaxColumns(); });
   step('Attempts: protections', function () { var sh = SpreadsheetApp.openById(id).getSheetByName(SHEET_ATTEMPTS); return sh.getProtections(SpreadsheetApp.ProtectionType.SHEET).length + ' sheet / ' + sh.getProtections(SpreadsheetApp.ProtectionType.RANGE).length + ' range'; });
   step('sheet list', function () { return SpreadsheetApp.openById(id).getSheets().map(function (s) { return s.getName() + (s.getSheetProtection && s.getProtections(SpreadsheetApp.ProtectionType.SHEET).length ? ' (protected)' : ''); }).join(', '); });
