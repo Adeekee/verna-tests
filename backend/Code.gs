@@ -18,7 +18,7 @@
  * Answer keys never leave this script: a student only receives publicTest_(test).
  */
 
-var VERSION = '3.6';
+var VERSION = '3.7';
 
 var CONFIG = {
   DEFAULT_PASSWORD: 'verna-bloom', // used only until you change it in the cabinet (Settings)
@@ -75,6 +75,7 @@ function out_(obj) {
 
 var STUDENT_ACTIONS = {
   ping: function () { return { version: VERSION }; },
+  diag: function () { return diag_(); },
   checkCode: function (r) { return checkCode(r.code); },
   startAttempt: function (r) { return startAttempt(r.code, r.name, r.device); },
   saveProgress: function (r) { return saveProgress(r.attemptId, r.answers, r.events, r.strikes, r.plays); },
@@ -142,6 +143,13 @@ function diag_() {
   step('lock + Attempts rows', function () { return withLock_(function () { return SpreadsheetApp.openById(id).getSheetByName(SHEET_ATTEMPTS).getLastRow(); }); });
   step('sheet_(Attempts) via ss_()', function () { return sheet_(SHEET_ATTEMPTS).getLastRow(); });
   step('sheet_(Codes) via ss_()', function () { return sheet_(SHEET_CODES).getLastRow(); });
+  step('readTable_(Attempts)', function () { return readTable_(SHEET_ATTEMPTS).length; });
+  step('getTest_ then sheet_(Attempts)', function () { var k = Object.keys(TESTS)[0] || 'bloom-pt1'; getTest_(k); return sheet_(SHEET_ATTEMPTS).getLastRow(); });
+  step('write to Diag sheet', function () {
+    var ss = ss_(), sh = ss.getSheetByName('Diag') || ss.insertSheet('Diag');
+    sh.getRange(1, 1, 1, 2).setValues([['last check', new Date()]]); return 'ok';
+  });
+  step('lock + read + write Diag', function () { return withLock_(function () { readTable_(SHEET_ATTEMPTS); var sh = ss_().getSheetByName('Diag'); sh.getRange(2, 1, 1, 2).setValues([['lock check', new Date()]]); return sheet_(SHEET_ATTEMPTS).getLastRow(); }); });
   step('sheet list', function () { return SpreadsheetApp.openById(id).getSheets().map(function (s) { return s.getName() + (s.getSheetProtection && s.getProtections(SpreadsheetApp.ProtectionType.SHEET).length ? ' (protected)' : ''); }).join(', '); });
   return r;
 }
