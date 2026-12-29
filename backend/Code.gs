@@ -150,6 +150,11 @@ function diag_() {
     sh.getRange(1, 1, 1, 2).setValues([['last check', new Date()]]); return 'ok';
   });
   step('lock + read + write Diag', function () { return withLock_(function () { readTable_(SHEET_ATTEMPTS); var sh = ss_().getSheetByName('Diag'); sh.getRange(2, 1, 1, 2).setValues([['lock check', new Date()]]); return sheet_(SHEET_ATTEMPTS).getLastRow(); }); });
+  step('Attempts: longest cell', function () { var v = SpreadsheetApp.openById(id).getSheetByName(SHEET_ATTEMPTS).getDataRange().getValues(), m = 0, at = ''; v.forEach(function (row, i) { row.forEach(function (c, j) { var l = String(c).length; if (l > m) { m = l; at = 'r' + (i + 1) + ' c' + (j + 1); } }); }); return m + ' chars at ' + at; });
+  step('Attempts: rewrite row 2 + flush', function () { var sh = SpreadsheetApp.openById(id).getSheetByName(SHEET_ATTEMPTS); if (sh.getLastRow() < 2) return 'no rows'; var rg = sh.getRange(2, 1, 1, sh.getLastColumn()); rg.setValues(rg.getValues()); SpreadsheetApp.flush(); return 'ok'; });
+  step('Attempts: append + delete + flush', function () { var sh = SpreadsheetApp.openById(id).getSheetByName(SHEET_ATTEMPTS); sh.appendRow(['diag-test-row']); SpreadsheetApp.flush(); var last = sh.getLastRow(); if (String(sh.getRange(last, 1).getValue()) === 'diag-test-row') sh.deleteRow(last); SpreadsheetApp.flush(); return 'ok'; });
+  step('Attempts: grid size', function () { var sh = SpreadsheetApp.openById(id).getSheetByName(SHEET_ATTEMPTS); return sh.getMaxRows() + 'x' + sh.getMaxColumns(); });
+  step('Attempts: protections', function () { var sh = SpreadsheetApp.openById(id).getSheetByName(SHEET_ATTEMPTS); return sh.getProtections(SpreadsheetApp.ProtectionType.SHEET).length + ' sheet / ' + sh.getProtections(SpreadsheetApp.ProtectionType.RANGE).length + ' range'; });
   step('sheet list', function () { return SpreadsheetApp.openById(id).getSheets().map(function (s) { return s.getName() + (s.getSheetProtection && s.getProtections(SpreadsheetApp.ProtectionType.SHEET).length ? ' (protected)' : ''); }).join(', '); });
   return r;
 }
@@ -308,7 +313,8 @@ function readTable_(name) {
 function cell_(v) {
   if (v === undefined || v === null) return '';
   if (typeof v === 'object' && Object.prototype.toString.call(v) !== '[object Date]') return JSON.stringify(v);
-  if (typeof v === 'string' && /^[=+\-@]/.test(v)) return "'" + v; // never let text become a formula
+  if (typeof v === 'string' && /^[=+\-@]/.test(v)) v = "'" + v; // never let text become a formula
+  if (typeof v === 'string' && v.length > 49000) v = v.slice(0, 49000); // Sheets cell limit is 50000
   return v;
 }
 
@@ -318,6 +324,7 @@ function writeAttempt_(rowIndex, obj) {
   retry_(function () {
     if (rowIndex) sh.getRange(rowIndex, 1, 1, A_COLS.length).setValues([row]);
     else sh.appendRow(row);
+    SpreadsheetApp.flush(); // surface a failed write here, not at the next read
   });
 }
 
