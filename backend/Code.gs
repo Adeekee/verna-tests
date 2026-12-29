@@ -18,7 +18,7 @@
  * Answer keys never leave this script: a student only receives publicTest_(test).
  */
 
-var VERSION = '3.4';
+var VERSION = '3.5';
 
 var CONFIG = {
   DEFAULT_PASSWORD: 'verna-bloom', // used only until you change it in the cabinet (Settings)
@@ -175,11 +175,29 @@ function ss_() {
 var SHEET_COLS = {};
 SHEET_COLS[SHEET_ATTEMPTS] = A_COLS; SHEET_COLS[SHEET_CODES] = C_COLS; SHEET_COLS[SHEET_ROSTER] = R_COLS; SHEET_COLS[SHEET_TESTS] = T_COLS;
 
+/**
+ * Google sometimes refuses the first read of a large sheet with "You do not have permission to
+ * access the requested document" and then allows it a moment later. Such refusals are retried.
+ */
+function retry_(fn) {
+  var last;
+  for (var i = 0; i < 5; i++) {
+    try { return fn(); } catch (err) {
+      last = err;
+      if (!/permission|document|service|timed out|try again|internal error/i.test(String(err && err.message || err))) throw err;
+      Utilities.sleep(300 + 500 * i);
+    }
+  }
+  throw last;
+}
+
 function sheet_(name) {
-  var ss = ss_(), sh = ss.getSheetByName(name), cols = SHEET_COLS[name];
-  if (!sh) sh = ss.insertSheet(name);
-  if (cols) ensureHeader_(sh, cols);
-  return sh;
+  return retry_(function () {
+    var ss = ss_(), sh = ss.getSheetByName(name), cols = SHEET_COLS[name];
+    if (!sh) sh = ss.insertSheet(name);
+    if (cols) ensureHeader_(sh, cols);
+    return sh;
+  });
 }
 
 // Self-repair: puts the header back if it was deleted, and adds new columns (v3 added plays, grants).
@@ -244,7 +262,7 @@ function parseJSON_(s, def) {
 
 function readTable_(name) {
   var sh = sheet_(name);
-  var values = sh.getDataRange().getValues();
+  var values = retry_(function () { return sh.getDataRange().getValues(); });
   var head = values[0] || [];
   var rows = [];
   for (var r = 1; r < values.length; r++) {
@@ -265,8 +283,10 @@ function cell_(v) {
 function writeAttempt_(rowIndex, obj) {
   var sh = sheet_(SHEET_ATTEMPTS);
   var row = A_COLS.map(function (k) { return cell_(obj[k]); });
-  if (rowIndex) sh.getRange(rowIndex, 1, 1, A_COLS.length).setValues([row]);
-  else sh.appendRow(row);
+  retry_(function () {
+    if (rowIndex) sh.getRange(rowIndex, 1, 1, A_COLS.length).setValues([row]);
+    else sh.appendRow(row);
+  });
 }
 
 function attemptFromRow_(r) {
