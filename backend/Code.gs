@@ -18,7 +18,7 @@
  * Answer keys never leave this script: a student only receives publicTest_(test).
  */
 
-var VERSION = '3.0';
+var VERSION = '3.1';
 
 var CONFIG = {
   DEFAULT_PASSWORD: 'verna-bloom', // used only until you change it in the cabinet (Settings)
@@ -613,6 +613,32 @@ function finalize_(att, test, answers, events, strikes, status, now) {
   return att;
 }
 
+/**
+ * Attempts whose time is over but which nobody sent (the student closed the page) are finished
+ * here as TIMEOUT, with the answers that were saved. They are dated at the deadline, so they are
+ * not marked as late. Called whenever the teacher opens the cabinet.
+ */
+function expireStale_() {
+  var now = Date.now(), rows = readTable_(SHEET_ATTEMPTS), stale = [];
+  rows.forEach(function (r) {
+    if (String(r.status) !== 'IN_PROGRESS') return;
+    var a = attemptFromRow_(r), t = getTest_(a.testId);
+    if (!t || !a.startedAt) return;
+    if (now > a.startedAt + t.minutes * 60000 + CONFIG.GRACE_SECONDS * 1000) stale.push({ a: a, t: t });
+  });
+  if (!stale.length) return 0;
+  return withLock_(function () {
+    stale.forEach(function (x) {
+      var a = findAttempt_(x.a.attemptId);
+      if (!a || a.status !== 'IN_PROGRESS') return;
+      var deadline = a.startedAt + x.t.minutes * 60000;
+      a.events.push({ t: deadline - a.startedAt, e: 'expired_auto' });
+      finalize_(a, x.t, a.answers, a.events, a.strikes, 'TIMEOUT', deadline);
+    });
+    return stale.length;
+  });
+}
+
 /* ================================================================== student API */
 
 function checkCode(code) {
@@ -783,6 +809,7 @@ function saveSettings_(r) {
 /* ================================================================== teacher: data */
 
 function teacherOverview_() {
+  expireStale_();
   var attempts = readTable_(SHEET_ATTEMPTS).map(attemptFromRow_);
   var list = allTests_(), byId = {}, stats = {};
   list.forEach(function (x) { byId[x.test.id] = x.test; });
@@ -822,6 +849,7 @@ function teacherOverview_() {
 }
 
 function teacherData_(testId) {
+  expireStale_();
   var test = getTest_(testId, true);
   var attempts = readTable_(SHEET_ATTEMPTS).map(attemptFromRow_).filter(function (a) { return a.testId === testId; });
   // Marks are always counted with the current answer key, so a fixed key updates old results too.

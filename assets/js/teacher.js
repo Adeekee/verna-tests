@@ -423,7 +423,7 @@
   /* ---------- one student (drawer) ---------- */
   var EV = { start: 'начал тест', hidden: 'ушёл со страницы', visible: 'вернулся', blur: 'окно потеряло фокус', focus: 'фокус вернулся', strike: 'ПРЕДУПРЕЖДЕНИЕ', copy: 'копирование', cut: 'вырезание', paste: 'вставка',
     rightclick: 'правый клик', drop: 'перетаскивание', key: 'горячая клавиша', printscreen: 'Print Screen', fs_exit: 'вышел из полного экрана', unload: 'закрыл/обновил страницу', resumed: 'перезашёл в тест', resumed_client: 'продолжил после перезахода',
-    translator: 'ПЕРЕВОДЧИК', longinput: 'длинный ввод', finish: 'нажал «Send»', timeout: 'время вышло', stopped: 'тест остановлен', voided_by_teacher: 'аннулировано учителем', finished_by_teacher: 'завершено учителем', expired_on_resume: 'время вышло при перезаходе',
+    translator: 'ПЕРЕВОДЧИК', longinput: 'длинный ввод', finish: 'нажал «Send»', timeout: 'время вышло', stopped: 'тест остановлен', voided_by_teacher: 'аннулировано учителем', finished_by_teacher: 'завершено учителем', expired_on_resume: 'время вышло при перезаходе', expired_auto: 'время вышло (страница была закрыта)',
     play: 'включил аудио', audio_end: 'аудио доиграло до конца', audio_cut: 'АУДИО ПРЕРВАНО', audio_error: 'АУДИО НЕ ЗАГРУЗИЛОСЬ', audio_dl_fail: 'аудио: запасной источник', early: 'ответил на аудирование до прослушивания', grant_play: 'учитель дал +1 прослушивание' };
   var BAD_EV = { strike: 1, translator: 1, audio_cut: 1, paste: 1, audio_error: 1 };
 
