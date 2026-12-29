@@ -427,7 +427,7 @@
       if (A.state !== 'playing') return;
       A.state = 'ready'; S.playing = null; log('audio_end', { a: id }); clearMediaSession();
       A.msg = ''; A.info = playsLeft(id) ? 'Finished. You can listen once more when you are ready.' : 'Finished. No more plays.';
-      updatePlayer(id); saveNow();
+      Object.keys(AUD).forEach(updatePlayer); saveNow();
     });
     el.addEventListener('pause', function () {
       // Only the page itself may stop the recording. Any other pause (media keys, system) costs the play.
@@ -569,7 +569,7 @@
       S.plays[id] = (Number(S.plays[id]) || 0) + 1;
       log('play', { a: id, n: S.plays[id] }); persist();
       lockMediaSession(id);
-      updatePlayer(id); saveNow();
+      Object.keys(AUD).forEach(updatePlayer); saveNow();
     }).catch(function () { A.msg = 'The browser blocked the sound. Tap Play again.'; updatePlayer(id); });
   }
 
@@ -582,7 +582,7 @@
     A.state = 'ready'; S.playing = null; clearMediaSession();
     log('audio_cut', { a: id, why: why });
     A.msg = 'The recording stopped: ' + why + '. This play is lost. · Попытка сгорела.';
-    persist(); updatePlayer(id); saveNow();
+    persist(); Object.keys(AUD).forEach(updatePlayer); saveNow();
   }
 
   function lockMediaSession(id) {
