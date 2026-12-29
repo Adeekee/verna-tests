@@ -18,7 +18,7 @@
  * Answer keys never leave this script: a student only receives publicTest_(test).
  */
 
-var VERSION = '3.2';
+var VERSION = '3.3';
 
 var CONFIG = {
   DEFAULT_PASSWORD: 'verna-bloom', // used only until you change it in the cabinet (Settings)
@@ -110,7 +110,8 @@ function route_(req) {
     }
     return { ok: false, error: 'Unknown action: ' + a };
   } catch (err) {
-    return { ok: false, error: String(err && err.message || err) };
+    var where = err && err.stack ? String(err.stack).split('\n').slice(0, 2).join(' ').replace(/\s+/g, ' ') : '';
+    return { ok: false, error: String(err && err.message || err), where: where };
   }
 }
 
@@ -641,6 +642,19 @@ function expireStale_() {
   });
 }
 
+/** expireStale_ must never stop the cabinet from opening. Errors are kept for the Settings page. */
+function safeExpire_() {
+  try { expireStale_(); return ''; }
+  catch (err) {
+    var msg = String(err && err.message || err) + (err && err.stack ? ' | ' + String(err.stack).split('\n').slice(0, 3).join(' ') : '');
+    try { CacheService.getScriptCache().put('expire_error', msg.slice(0, 900), 21600); } catch (e) { /* optional */ }
+    return msg;
+  }
+}
+
+/** Run from the editor (choose debugExpire → Run) to see what the automatic sending does. */
+function debugExpire() { return 'Sent automatically: ' + expireStale_(); }
+
 /* ================================================================== student API */
 
 function checkCode(code) {
@@ -811,7 +825,7 @@ function saveSettings_(r) {
 /* ================================================================== teacher: data */
 
 function teacherOverview_() {
-  expireStale_();
+  var expireError = safeExpire_();
   var attempts = readTable_(SHEET_ATTEMPTS).map(attemptFromRow_);
   var list = allTests_(), byId = {}, stats = {};
   list.forEach(function (x) { byId[x.test.id] = x.test; });
@@ -847,11 +861,11 @@ function teacherOverview_() {
     var g = String(r.group).trim(), n = String(r.name).trim();
     if (g && n) (roster[g] = roster[g] || []).push(n);
   });
-  return { tests: tests, codes: codes, roster: roster, version: VERSION };
+  return { tests: tests, codes: codes, roster: roster, version: VERSION, expireError: expireError };
 }
 
 function teacherData_(testId) {
-  expireStale_();
+  safeExpire_();
   var test = getTest_(testId, true);
   var attempts = readTable_(SHEET_ATTEMPTS).map(attemptFromRow_).filter(function (a) { return a.testId === testId; });
   // Marks are always counted with the current answer key, so a fixed key updates old results too.

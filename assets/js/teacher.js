@@ -50,7 +50,7 @@
   function tcall(action, data, opts) {
     return API.post(action, Object.assign({ token: T.token }, data || {}), opts).then(function (r) {
       if (r && r.auth) { logout('Сессия истекла. Войдите снова.'); throw new Error('auth'); }
-      if (!r || r.ok === false) throw new Error((r && (r.error || r.msg)) || 'Ошибка сервера');
+      if (!r || r.ok === false) throw new Error(((r && (r.error || r.msg)) || 'Ошибка сервера') + (r && r.where ? ' [' + r.where + ']' : ''));
       return r;
     });
   }
@@ -151,6 +151,7 @@
     tests.sort(function (a, b) { return (b.live - a.live) || (b.last || 0) - (a.last || 0) || String(a.title).localeCompare(b.title); });
     var live = tests.reduce(function (s, t) { return s + t.live; }, 0), pending = tests.reduce(function (s, t) { return s + t.pending; }, 0);
     var openCodes = ov.codes.filter(function (c) { return c.active && String(c.group).toLowerCase() !== 'demo'; });
+    if (ov.expireError) setTimeout(function () { toast('Автоотправка не сработала: ' + ov.expireError, 9000); }, 400);
     var hr = new Date().getHours(), hi = hr < 12 ? 'Доброе утро' : hr < 18 ? 'Добрый день' : 'Добрый вечер';
     var h = head(hi, live ? 'Сейчас тест пишут ' + live + ' студ. — результаты обновляются сами.' : 'Все тесты и результаты групп.', '<a class="btn ghost" href="#/codes">' + ic('key') + ' Коды доступа</a>') +
       '<div class="kpis">' + kpi(live, 'пишут сейчас', live > 0) + kpi(pending, 'письменных работ ждут оценки') + kpi(openCodes.length, 'кодов открыто для групп') + kpi(tests.length, 'тестов') + '</div>';
