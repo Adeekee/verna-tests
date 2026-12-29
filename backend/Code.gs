@@ -18,7 +18,7 @@
  * Answer keys never leave this script: a student only receives publicTest_(test).
  */
 
-var VERSION = '3.3';
+var VERSION = '3.4';
 
 var CONFIG = {
   DEFAULT_PASSWORD: 'verna-bloom', // used only until you change it in the cabinet (Settings)
@@ -621,30 +621,32 @@ function finalize_(att, test, answers, events, strikes, status, now) {
  * They are dated at the deadline, so they are not marked as late, and the log shows 'expired_auto'
  * (the cabinet labels them "сдано автоматически"). Called whenever the teacher opens the cabinet.
  */
-function expireStale_() {
-  var now = Date.now(), rows = readTable_(SHEET_ATTEMPTS), stale = [];
-  rows.forEach(function (r) {
-    if (String(r.status) !== 'IN_PROGRESS') return;
-    var a = attemptFromRow_(r), t = getTest_(a.testId);
-    if (!t || !a.startedAt) return;
-    if (now > a.startedAt + t.minutes * 60000 + CONFIG.AUTO_FINISH_MINUTES * 60000) stale.push({ a: a, t: t });
+function expireStale_(testsById) {
+  var now = Date.now(), byId = testsById;
+  if (!byId) { byId = {}; allTests_().forEach(function (x) { byId[x.test.id] = x.test; }); }
+  var stale = readTable_(SHEET_ATTEMPTS).filter(function (r) {
+    if (String(r.status) !== 'IN_PROGRESS') return false;
+    var t = byId[String(r.testId)], started = Number(r.startedAt) || toTime_(r.startedAt);
+    return t && started && now > started + t.minutes * 60000 + CONFIG.AUTO_FINISH_MINUTES * 60000;
   });
   if (!stale.length) return 0;
   return withLock_(function () {
-    stale.forEach(function (x) {
-      var a = findAttempt_(x.a.attemptId);
-      if (!a || a.status !== 'IN_PROGRESS') return;
-      var deadline = a.startedAt + x.t.minutes * 60000;
+    var n = 0, rows = readTable_(SHEET_ATTEMPTS), ids = {};
+    stale.forEach(function (r) { ids[String(r.attemptId)] = 1; });
+    rows.forEach(function (r) {
+      if (!ids[String(r.attemptId)] || String(r.status) !== 'IN_PROGRESS') return;
+      var a = attemptFromRow_(r), t = byId[a.testId], deadline = a.startedAt + t.minutes * 60000;
       a.events.push({ t: deadline - a.startedAt, e: 'expired_auto' });
-      finalize_(a, x.t, a.answers, a.events, a.strikes, 'TIMEOUT', deadline);
+      finalize_(a, t, a.answers, a.events, a.strikes, 'TIMEOUT', deadline);
+      n++;
     });
-    return stale.length;
+    return n;
   });
 }
 
 /** expireStale_ must never stop the cabinet from opening. Errors are kept for the Settings page. */
-function safeExpire_() {
-  try { expireStale_(); return ''; }
+function safeExpire_(testsById) {
+  try { expireStale_(testsById); return ''; }
   catch (err) {
     var msg = String(err && err.message || err) + (err && err.stack ? ' | ' + String(err.stack).split('\n').slice(0, 3).join(' ') : '');
     try { CacheService.getScriptCache().put('expire_error', msg.slice(0, 900), 21600); } catch (e) { /* optional */ }
@@ -825,10 +827,10 @@ function saveSettings_(r) {
 /* ================================================================== teacher: data */
 
 function teacherOverview_() {
-  var expireError = safeExpire_();
-  var attempts = readTable_(SHEET_ATTEMPTS).map(attemptFromRow_);
   var list = allTests_(), byId = {}, stats = {};
   list.forEach(function (x) { byId[x.test.id] = x.test; });
+  var expireError = safeExpire_(byId);
+  var attempts = readTable_(SHEET_ATTEMPTS).map(attemptFromRow_);
   attempts.forEach(function (a) {
     if (a.status !== 'VOID' && a.status !== 'IN_PROGRESS' && byId[a.testId]) {
       var g = grade_(byId[a.testId], a.answers, a.overrides);
