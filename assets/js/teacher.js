@@ -217,6 +217,13 @@
     }).length;
   }
 
+  function statusOf(a) {
+    var live = a.status === 'IN_PROGRESS', over = live && T.data[T.cur] && a.startedAt + T.data[T.cur].test.minutes * 60000 < (T.data[T.cur].serverNow || Date.now());
+    if ((a.flags || {}).expired_auto || (a.events || []).some(function (e) { return e.e === 'expired_auto'; })) return ['сдано автоматически', 't-warn'];
+    if (over) return ['время вышло, не отправил', 't-warn'];
+    return STATUS[a.status] || [a.status, 't-mute'];
+  }
+
   function integrity(a) {
     var f = a.flags || {};
     if (a.status === 'VOID') return ['—', 't-mute', ''];
@@ -289,7 +296,7 @@
     var h = '<p class="muted small" style="margin:0 0 10px">Нажмите на строку, чтобы открыть ответы студента. Пока студент пишет, балл считается «на лету».</p><div class="table-wrap"><table class="t"><tr><th>#</th><th>Студент</th><th>Статус</th><th>Ответов</th><th>Балл</th><th>%</th>' +
       keys.map(function (k) { return '<th>' + esc(k) + '</th>'; }).join('') + '<th>Время</th><th>Честность</th></tr>';
     vis.forEach(function (a, i) {
-      var st = STATUS[a.status] || [a.status, 't-mute'], ig = integrity(a), p = pct(a.score, a.max), live = a.status === 'IN_PROGRESS';
+      var st = statusOf(a), ig = integrity(a), p = pct(a.score, a.max), live = a.status === 'IN_PROGRESS';
       var dur = live ? (now - a.startedAt) / 1000 : a.durationSec;
       var seen = live && a.lastSeen ? Math.round((now - a.lastSeen) / 1000) : null;
       var pw = pendingWrites(a);
@@ -423,7 +430,7 @@
   /* ---------- one student (drawer) ---------- */
   var EV = { start: 'начал тест', hidden: 'ушёл со страницы', visible: 'вернулся', blur: 'окно потеряло фокус', focus: 'фокус вернулся', strike: 'ПРЕДУПРЕЖДЕНИЕ', copy: 'копирование', cut: 'вырезание', paste: 'вставка',
     rightclick: 'правый клик', drop: 'перетаскивание', key: 'горячая клавиша', printscreen: 'Print Screen', fs_exit: 'вышел из полного экрана', unload: 'закрыл/обновил страницу', resumed: 'перезашёл в тест', resumed_client: 'продолжил после перезахода',
-    translator: 'ПЕРЕВОДЧИК', longinput: 'длинный ввод', finish: 'нажал «Send»', timeout: 'время вышло', stopped: 'тест остановлен', voided_by_teacher: 'аннулировано учителем', finished_by_teacher: 'завершено учителем', expired_on_resume: 'время вышло при перезаходе', expired_auto: 'время вышло (страница была закрыта)',
+    translator: 'ПЕРЕВОДЧИК', longinput: 'длинный ввод', finish: 'нажал «Send»', timeout: 'время вышло', stopped: 'тест остановлен', voided_by_teacher: 'аннулировано учителем', finished_by_teacher: 'завершено учителем', expired_on_resume: 'время вышло при перезаходе', expired_auto: 'СДАНО АВТОМАТИЧЕСКИ (время вышло, страница была закрыта)',
     play: 'включил аудио', audio_end: 'аудио доиграло до конца', audio_cut: 'АУДИО ПРЕРВАНО', audio_error: 'АУДИО НЕ ЗАГРУЗИЛОСЬ', audio_dl_fail: 'аудио: запасной источник', early: 'ответил на аудирование до прослушивания', grant_play: 'учитель дал +1 прослушивание' };
   var BAD_EV = { strike: 1, translator: 1, audio_cut: 1, paste: 1, audio_error: 1 };
 
@@ -434,7 +441,7 @@
     if (!a) { closeDrawer(); return; }
     var panel = document.querySelector('.drawer .panel'), keep = refresh && panel ? panel.scrollTop : 0;
     T.openId = id;
-    var st = STATUS[a.status] || [a.status, 't-mute'], ig = integrity(a), test = T.data[T.cur].test, live = a.status === 'IN_PROGRESS';
+    var st = statusOf(a), ig = integrity(a), test = T.data[T.cur].test, live = a.status === 'IN_PROGRESS';
     var h = '<div class="drawer" id="dbg"><div class="panel"><div class="dhead"><div class="row"><h2 style="flex:1;font-size:22px">' + esc(a.name) + '</h2><button class="btn ghost sm" id="dclose">Закрыть</button></div>' +
       '<div class="row" style="margin-top:10px"><span class="tag ' + st[1] + '">' + st[0] + '</span><span class="tag ' + ig[1] + '">' + ig[0] + '</span>' +
       '<b style="font-size:18px">' + (a.score == null ? '—' : a.score) + ' / ' + (a.max || T.maxPts) + '</b>' +

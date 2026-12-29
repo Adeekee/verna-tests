@@ -18,13 +18,14 @@
  * Answer keys never leave this script: a student only receives publicTest_(test).
  */
 
-var VERSION = '3.1';
+var VERSION = '3.2';
 
 var CONFIG = {
   DEFAULT_PASSWORD: 'verna-bloom', // used only until you change it in the cabinet (Settings)
   TOKEN_HOURS: 12,                 // how long a teacher login lasts
   EVENTS_MAX: 400,                 // proctoring events kept per attempt
   GRACE_SECONDS: 90,               // extra seconds accepted after the timer ends (slow internet)
+  AUTO_FINISH_MINUTES: 15,         // an unsent attempt is sent automatically this long after its time is over
   CHUNK: 45000                     // a Sheet cell holds max 50 000 characters; long JSON is split
 };
 
@@ -614,9 +615,10 @@ function finalize_(att, test, answers, events, strikes, status, now) {
 }
 
 /**
- * Attempts whose time is over but which nobody sent (the student closed the page) are finished
- * here as TIMEOUT, with the answers that were saved. They are dated at the deadline, so they are
- * not marked as late. Called whenever the teacher opens the cabinet.
+ * Attempts whose time ended more than AUTO_FINISH_MINUTES ago but which nobody sent (the student
+ * closed the page) are sent here automatically as TIMEOUT, with the answers that were saved.
+ * They are dated at the deadline, so they are not marked as late, and the log shows 'expired_auto'
+ * (the cabinet labels them "сдано автоматически"). Called whenever the teacher opens the cabinet.
  */
 function expireStale_() {
   var now = Date.now(), rows = readTable_(SHEET_ATTEMPTS), stale = [];
@@ -624,7 +626,7 @@ function expireStale_() {
     if (String(r.status) !== 'IN_PROGRESS') return;
     var a = attemptFromRow_(r), t = getTest_(a.testId);
     if (!t || !a.startedAt) return;
-    if (now > a.startedAt + t.minutes * 60000 + CONFIG.GRACE_SECONDS * 1000) stale.push({ a: a, t: t });
+    if (now > a.startedAt + t.minutes * 60000 + CONFIG.AUTO_FINISH_MINUTES * 60000) stale.push({ a: a, t: t });
   });
   if (!stale.length) return 0;
   return withLock_(function () {
