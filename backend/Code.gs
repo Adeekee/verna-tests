@@ -312,7 +312,7 @@ function readTable_(name) {
 
 function cell_(v) {
   if (v === undefined || v === null) return '';
-  if (typeof v === 'object' && Object.prototype.toString.call(v) !== '[object Date]') return JSON.stringify(v);
+  if (typeof v === 'object' && Object.prototype.toString.call(v) !== '[object Date]') v = JSON.stringify(v);
   if (typeof v === 'string' && /^[=+\-@]/.test(v)) v = "'" + v; // never let text become a formula
   if (typeof v === 'string' && v.length > 49000) v = v.slice(0, 49000); // Sheets cell limit is 50000
   return v;
